@@ -10,3 +10,10 @@ ID: CI-811 · Versión: v1 · Fecha: 2026-12-15 · Dueño: Terry · Estado: En r
 | ERR-004 | Etapa 0 | Etapa 0 | Agente (coordinación entre hilos) | Borradores de GC creados por un hilo paralelo con numeración CI distinta (`CI-001..CI-042` vs. por categoría) | Revisión en el hilo de Terry | Se adoptó la numeración del repositorio (PR #4) | **LEC-004:** Un solo dueño por artefacto; revisar el repositorio antes de crear borradores. |
 | ERR-005 | Etapa 0 | Etapa 0 | Especificación / gobernanza | Documentos de Etapa 0 con nombre del repositorio inconsistente (`samed`, `samed-mision-critica`, `mision-critica`) | Revisión de hilos de Etapa 0 | Se fijó `samed` | **LEC-005:** Fijar nombres en un acta antes de repartir instrucciones. |
 | ERR-006 | Etapa 0 | Etapa 0 | Herramienta | Plantilla en OneDrive (`_github_renombrar_a_.github`) porque la herramienta de Claude no podía escribir carpetas `.github` en OneDrive | Claude | Se subió `.github` directo al repositorio | **LEC-006:** Informativo — subir carpetas ocultas como `.github` directamente al repositorio cuando la herramienta no pueda crearlas en OneDrive. |
+
+## Registro de commits subidos a pedido de otro integrante (`Guia_Git_Equipo_v1.md` §3)
+
+| Fecha | Commit | Rama / PR | Autor atribuido | Subido por | Motivo |
+|---|---|---|---|---|---|
+| 2026-12-15 | `d0c232c` | `docs/arquitectura-datos` (PR #8) | `German Ordoñez <ordonezgerman1450@gmail.com>` (`@German1450`) | Terry Cuenca (`@tcuenca1`) | Subido por Terry a pedido de Germán para cierre de `lb-req-1.0` |
+| 2026-12-15 | `c761a18` | `docs/seguridad-rnf` (PR #6) | `TheBat849 <merchanrafa3l@gmail.com>` (`@TheBat849`) | Terry Cuenca (`@tcuenca1`) | Subido por Terry a pedido de Neyls para cierre de `lb-req-1.0` |

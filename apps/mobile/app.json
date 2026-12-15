@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "SAMed Enfermería",
+    "slug": "samed-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "ec.edu.utmachala.samed.mobile",
+      "minSdkVersion": 30,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 30,
+            "compileSdkVersion": 34,
+            "targetSdkVersion": 34
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "SAMed necesita acceso a la cámara para escanear el código QR de la pulsera del paciente (RN-005)."
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications"
+    ],
+    "extra": {
+      "ciId": "CI-603",
+      "minAndroidVersion": "Android 11 (API 30)",
+      "rnf": ["RNF-010", "RNF-015", "RNF-111"]
+    }
+  }
+}

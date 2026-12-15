@@ -1,6 +1,6 @@
 # Convención de IDs, nombres y versiones — Proyecto Final
 
-Versión: v1 · Fecha: 2026-11-11 · Basada en la convención v2 del primer parcial · Estado: Propuesta
+Versión: v2 · Fecha: 2026-12-15 · Basada en la convención v1 · Estado: Vigente
 
 En la defensa hay que saltar en segundos de un requisito a su riesgo, especificación, modelo, prueba, versión, métrica y evidencia. Solo funciona si cada elemento tiene un ID único que se escribe igual en el código, los commits, la matriz, los documentos y los nombres de archivo.
 
@@ -23,7 +23,7 @@ En la defensa hay que saltar en segundos de un requisito a su riesgo, especifica
 | Incremento Cleanroom | `INC-CR-N` | INC-CR-2 | `docs/04_cleanroom` | Juan / Germán |
 | Caso de prueba | `TC-NNN` | TC-021 | `docs/12_pruebas` | Quien diseña la prueba (rango por persona, §2) |
 | Ejecución de prueba | `EJ-NNN` | EJ-045 | ídem | Quien ejecuta |
-| Elemento de configuración | `CI-NNN` | CI-014 | `docs/07_configuracion` | Terry |
+| Elemento de configuración | `CI-NNN` (por categoría, §2.1) | CI-801 | `docs/07_configuracion` | Terry |
 | Solicitud de cambio | `RFC-NNN` | RFC-001 (MFA) | `docs/09_cambios` | Terry |
 | Incidente de requisito | `INC-NNN` | INC-001 | ídem | Juan |
 | Métrica | `MET-NNN` | MET-003 | `docs/10_metricas` | Terry |
@@ -38,7 +38,7 @@ Nota: `ACT` queda para actas, como en el parcial; por eso los activos usan `AS`.
 
 Reglas: tres dígitos con ceros; numeración correlativa que no se reinicia; un ID nunca se reutiliza (si se descarta, estado Retirado); el ID nace en su lugar y luego se usa en todo lo demás.
 
-## 2. Rangos por persona (evita choques sin coordinar)
+## 2. Rangos por persona y por categoría (evita choques sin coordinar)
 
 | Prefijo | Terry | Germán | Neyls | Juan |
 |---|---|---|---|---|
@@ -47,6 +47,20 @@ Reglas: tres dígitos con ceros; numeración correlativa que no se reinicia; un 
 | TC | 300–399 | 100–199 | 200–299 | 001–099 |
 | DEF | 300–399 | 100–199 | 200–299 | 001–099 |
 | RSK | — | 100–199 (confiabilidad) | 001–099 (seguridad) | — |
+
+### 2.1 Numeración de elementos de configuración (`CI-NNN`) por categoría
+
+| Rango | Categoría | Ejemplos de artefactos |
+|---|---|---|
+| `CI-1xx` | Requisitos y sistema | Ficha del sistema, catálogo de requisitos, procesos, arquitectura, modelo de datos, manuales |
+| `CI-2xx` | Seguridad | RNF de seguridad, activos, matrices de riesgo y prácticas de seguridad |
+| `CI-3xx` | Confiabilidad | Escenarios de fallo (`FAL`) y cálculos de confiabilidad |
+| `CI-4xx` | Cleanroom y especificación | Expediente Cleanroom, especificaciones formales (`ESP`, `INV`) |
+| `CI-5xx` | Modelo formal | Modelo Alloy (`*.als`) y expediente de verificación (`PRO`) |
+| `CI-6xx` | Código, infraestructura y contrato | API, web, móvil, esquemas compartidos, OpenAPI, migraciones/BD, Docker Compose, `.env.example` |
+| `CI-7xx` | Pruebas y scripts | Catálogo de pruebas (`TC`), pruebas automatizadas, ejecuciones (`EJ`), scripts de métricas |
+| `CI-8xx` | Configuración, cambios y gobernanza | Plan de GC, inventario de CI, convención de IDs, reglas de agentes, `CODEOWNERS`, CI, errores/evidencias, RFC/INC |
+| `CI-9xx` | Métricas, matrices y certificación | Catálogo de métricas (`MET`), matriz maestra de trazabilidad, informe de certificación |
 
 ## 3. Tipos de evidencia
 
@@ -77,7 +91,7 @@ Reglas: tres dígitos con ceros; numeración correlativa que no se reinicia; un 
 | Casos de prueba | No ejecutado → Pasa / Parcial / Falla / Bloqueado (Falla exige DEF) |
 | Defectos | Abierto → En corrección → Corregido (versión) → Verificado / No reproducible |
 | RFC | Recibido → En análisis → Aceptado / Rechazado / Aplazado → Implementado → Verificado → Cerrado |
-| CI | En trabajo → En revisión → Aprobado (en línea base) → Modificado por RFC |
+| CI | Planificado → En trabajo → En revisión → Aprobado → Modificado por RFC |
 | Evidencias | Válida / Descartada |
 
 ## 6. Reglas de calidad (del enunciado y del parcial)

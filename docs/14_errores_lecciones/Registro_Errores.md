@@ -1,4 +1,12 @@
 # Registro de errores y lecciones
 
+ID: CI-811 · Versión: v1 · Fecha: 2026-12-15 · Dueño: Terry · Estado: En revisión
+
 | ERR | Etapa inyectada | Etapa detectada | Origen | Artefacto | Detección | Corrección | Lección |
 |---|---|---|---|---|---|---|---|
+| ERR-001 | Etapa 0 | Etapa 0 | Agente (Claude) | Primeras instrucciones de Etapa 1 (remitían a archivos solo en el OneDrive de Terry y eran vagas, ej. Neyls "revisa los RNF" sin indicar cuáles) | Revisión de Terry | Instrucciones reescritas autocontenidas + PR #3 con `docs/00_proyecto/` | **LEC-001:** Toda instrucción debe ser autocontenida y pegable en una IA web sin acceso al repositorio. |
+| ERR-002 | Etapa 0 | Etapa 0 | Agente | Primer commit de `main` con autor "Claude" y mensaje con "Etapa 0" | Revisión de Terry | Historia reescrita con autorización explícita de Terry (`force push`); autor `tcuenca1`, Claude coautor | **LEC-002:** Autor = quien dirige; IA solo coautor; nunca mencionar etapas en commits (regla en `AGENTS.md`). |
+| ERR-003 | Etapa 0 | Etapa 0 | Integración | PR #1 (`docs(agentes): reglas de commits`) cerrado sin fusionar al reescribir la historia | GitHub | Reabierto como PR #2 | **LEC-003:** Reescribir historia rompe PR abiertos; evitar `force push` salvo autorización explícita. |
+| ERR-004 | Etapa 0 | Etapa 0 | Agente (coordinación entre hilos) | Borradores de GC creados por un hilo paralelo con numeración CI distinta (`CI-001..CI-042` vs. por categoría) | Revisión en el hilo de Terry | Se adoptó la numeración del repositorio (PR #4) | **LEC-004:** Un solo dueño por artefacto; revisar el repositorio antes de crear borradores. |
+| ERR-005 | Etapa 0 | Etapa 0 | Especificación / gobernanza | Documentos de Etapa 0 con nombre del repositorio inconsistente (`samed`, `samed-mision-critica`, `mision-critica`) | Revisión de hilos de Etapa 0 | Se fijó `samed` | **LEC-005:** Fijar nombres en un acta antes de repartir instrucciones. |
+| ERR-006 | Etapa 0 | Etapa 0 | Herramienta | Plantilla en OneDrive (`_github_renombrar_a_.github`) porque la herramienta de Claude no podía escribir carpetas `.github` en OneDrive | Claude | Se subió `.github` directo al repositorio | **LEC-006:** Informativo — subir carpetas ocultas como `.github` directamente al repositorio cuando la herramienta no pueda crearlas en OneDrive. |

@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { AuditResult, DoseStatus, Prisma, PrescriptionStatus } from '@prisma/client';
+import { AlertType, AuditResult, DoseStatus, Prisma, PrescriptionStatus } from '@prisma/client';
 import { normalizeActiveIngredient } from '@samed/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditRepository } from '../../audit/audit.repository';
@@ -59,6 +59,8 @@ export class CleanroomAdministerRepository {
     actorId: string;
     scannedQrCode: string;
     notes?: string;
+    emergencyOverride?: boolean;
+    emergencyReason?: string;
     hooks: AtomicAdministerHooks;
   }): Promise<{
     administration: {
@@ -151,22 +153,38 @@ export class CleanroomAdministerRepository {
         // 3. Evaluacion determinista INV-001, INV-005, INV-002, INV-003
         params.hooks.validateAllRules({ dose, allergies, accumulated24h });
 
-        // 4. INV-006 (H-18): escritura atomica de AuditLog dentro de la misma tx
+        // 4. INV-006 (H-18) + INV-007 (RF-034): escritura atomica de AuditLog y alerta retrospectiva
+        const isEmergency = Boolean(params.emergencyOverride && dose.prescription.status === PrescriptionStatus.PRESCRITA);
         let auditLog;
         try {
           auditLog = await this.auditRepo.createInTransaction(tx, {
             userId: params.actorId,
             patientId: dose.patientId,
-            action: 'DOSE_ADMINISTER',
+            action: isEmergency ? 'DOSE_ADMINISTER_EMERGENCY' : 'DOSE_ADMINISTER',
             entityType: 'ScheduledDose',
             entityId: dose.id,
             result: AuditResult.EXITO,
-            metadata: { increment: 'INC-CR-3' },
+            reason: isEmergency ? (params.emergencyReason ?? null) : null,
+            metadata: isEmergency
+              ? { increment: 'INC-001', emergencyOverride: true, retrospectiveDeadlineMin: 30 }
+              : { increment: 'INC-CR-3' },
           });
         } catch {
           throw new InternalServerErrorException({
             code: 'AUDIT_WRITE_FAILED',
             message: 'No se pudo registrar la auditoria obligatoria; operacion revertida.',
+          });
+        }
+
+        if (isEmergency) {
+          await tx.alert.create({
+            data: {
+              scheduledDoseId: dose.id,
+              patientId: dose.patientId,
+              type: AlertType.ATRASADA_SIN_DISPENSAR,
+              notifyPharmacy: true,
+              isResolved: false,
+            },
           });
         }
 

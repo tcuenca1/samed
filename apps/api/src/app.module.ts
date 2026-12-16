@@ -8,6 +8,7 @@ import { PatientsModule } from './patients/patients.module';
 import { MedicationsModule } from './medications/medications.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { PharmacyModule } from './pharmacy/pharmacy.module';
+import { AdministrationsModule } from './administrations/administrations.module';
 import { AlertsModule } from './alerts/alerts.module';
 import { ReportsModule } from './reports/reports.module';
 
@@ -22,6 +23,7 @@ import { ReportsModule } from './reports/reports.module';
     MedicationsModule,
     PrescriptionsModule,
     PharmacyModule,
+    AdministrationsModule,
     AlertsModule,
     ReportsModule,
   ],

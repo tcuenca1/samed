@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuditModule } from './audit/audit.module';
+import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
 import { UsersModule } from './users/users.module';
 import { PatientsModule } from './patients/patients.module';
@@ -14,6 +15,7 @@ import { ReportsModule } from './reports/reports.module';
   imports: [
     PrismaModule,
     AuditModule,
+    AuthModule,
     HealthModule,
     UsersModule,
     PatientsModule,

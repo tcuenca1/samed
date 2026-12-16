@@ -25,27 +25,32 @@ function makeDose(overrides?: Partial<CleanroomDoseContext>): CleanroomDoseConte
   };
 }
 
-describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
-  it('TC-110: flujo feliz base (CA-00) persiste administracion y AuditLog', async () => {
-    const repo = {
-      findDoseContext: jest.fn(async () => makeDose()),
-      persistValidatedAdministration: jest.fn(async ({ validateClinicalInTx }) => {
-        validateClinicalInTx({}, [], new Prisma.Decimal(0));
-        return {
+function makeRepo(dose: CleanroomDoseContext) {
+  return {
+    executeAtomicAdministration: jest.fn(async ({ hooks, scannedQrCode, actorId }) => {
+      hooks.validateAllRules({ dose, allergies: [], accumulated24h: new Prisma.Decimal(0) });
+      return {
+        administration: {
           id: 'adm-1',
-          scheduledDoseId: 'dose-1',
-          patientId: 'pat-1',
-          administeredById: 'enf-1',
+          scheduledDoseId: dose.id,
+          patientId: dose.patientId,
+          administeredById: actorId,
           auditLogId: 'aud-1',
-          scannedQrCode: 'SAMED-PAT-0001',
-          doseMg: new Prisma.Decimal(500),
+          scannedQrCode,
+          doseMg: dose.doseMg,
           administeredAt: new Date('2026-12-15T12:00:00Z'),
           notes: null,
-        };
-      }),
-      auditBlockedAttempt: jest.fn(async () => undefined),
-    };
+        },
+        prescriptionCompleted: false,
+      };
+    }),
+    auditBlockedAttempt: jest.fn(async () => undefined),
+  };
+}
 
+describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
+  it('TC-110: flujo feliz base (CA-00) persiste administracion y AuditLog', async () => {
+    const repo = makeRepo(makeDose());
     const service = new CleanroomAdministerService(repo as never);
     const result = await service.administerDose(
       'dose-1',
@@ -55,7 +60,6 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
 
     expect(result.id).toBe('adm-1');
     expect(result.auditLogId).toBe('aud-1');
-    expect(repo.persistValidatedAdministration).toHaveBeenCalledTimes(1);
     expect(repo.auditBlockedAttempt).not.toHaveBeenCalled();
   });
 
@@ -70,28 +74,23 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
     ];
 
     for (const status of invalidRxStates) {
-      const repo = {
-        findDoseContext: jest.fn(async () =>
-          makeDose({
-            prescription: {
-              id: 'rx-1',
-              status,
-              medication: {
-                id: 'med-1',
-                activeIngredient: 'paracetamol',
-                maxDailyDoseMg: new Prisma.Decimal(4000),
-              },
+      const repo = makeRepo(
+        makeDose({
+          prescription: {
+            id: 'rx-1',
+            status,
+            medication: {
+              id: 'med-1',
+              activeIngredient: 'paracetamol',
+              maxDailyDoseMg: new Prisma.Decimal(4000),
             },
-          }),
-        ),
-        persistValidatedAdministration: jest.fn(),
-        auditBlockedAttempt: jest.fn(async () => undefined),
-      };
+          },
+        }),
+      );
       const service = new CleanroomAdministerService(repo as never);
       await expect(
         service.administerDose('dose-1', { scannedQrCode: 'SAMED-PAT-0001' }, 'enf-1'),
       ).rejects.toThrow(ConflictException);
-      expect(repo.persistValidatedAdministration).not.toHaveBeenCalled();
       expect(repo.auditBlockedAttempt).toHaveBeenCalledTimes(1);
     }
 
@@ -102,26 +101,17 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
     ];
 
     for (const dStatus of invalidDoseStates) {
-      const repo = {
-        findDoseContext: jest.fn(async () => makeDose({ status: dStatus, batchId: null })),
-        persistValidatedAdministration: jest.fn(),
-        auditBlockedAttempt: jest.fn(async () => undefined),
-      };
+      const repo = makeRepo(makeDose({ status: dStatus, batchId: null }));
       const service = new CleanroomAdministerService(repo as never);
       await expect(
         service.administerDose('dose-1', { scannedQrCode: 'SAMED-PAT-0001' }, 'enf-1'),
       ).rejects.toThrow(ConflictException);
-      expect(repo.persistValidatedAdministration).not.toHaveBeenCalled();
       expect(repo.auditBlockedAttempt).toHaveBeenCalledTimes(1);
     }
   });
 
   it('TC-112: rechaza INV-005 (CA-05) ante QR distinto sin filtrar el QR esperado', async () => {
-    const repo = {
-      findDoseContext: jest.fn(async () => makeDose()),
-      persistValidatedAdministration: jest.fn(),
-      auditBlockedAttempt: jest.fn(async () => undefined),
-    };
+    const repo = makeRepo(makeDose());
     const service = new CleanroomAdministerService(repo as never);
 
     try {
@@ -131,7 +121,6 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
       expect(err).toBeInstanceOf(UnprocessableEntityException);
       expect((err as UnprocessableEntityException).message).not.toContain('SAMED-PAT-0001');
     }
-    expect(repo.persistValidatedAdministration).not.toHaveBeenCalled();
     expect(repo.auditBlockedAttempt).toHaveBeenCalledTimes(1);
   });
 });

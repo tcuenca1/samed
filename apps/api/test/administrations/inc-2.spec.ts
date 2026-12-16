@@ -40,9 +40,12 @@ describe('Cleanroom INC-CR-2 (TC-113, TC-114, TC-115)', () => {
     });
 
     const repo = {
-      findDoseContext: jest.fn(async () => dose),
-      persistValidatedAdministration: jest.fn(async ({ validateClinicalInTx }) => {
-        validateClinicalInTx({}, ['  AMOXICILINA '], new Prisma.Decimal(0));
+      executeAtomicAdministration: jest.fn(async ({ hooks }) => {
+        hooks.validateAllRules({
+          dose,
+          allergies: ['  AMOXICILINA '],
+          accumulated24h: new Prisma.Decimal(0),
+        });
         return {};
       }),
       auditBlockedAttempt: jest.fn(async () => undefined),
@@ -56,21 +59,27 @@ describe('Cleanroom INC-CR-2 (TC-113, TC-114, TC-115)', () => {
   });
 
   it('TC-114: permite frontera exacta INV-003 (S_24h + actual === max_daily_dose_mg, CA-03)', async () => {
+    const dose = makeDose();
     const repo = {
-      findDoseContext: jest.fn(async () => makeDose()),
-      persistValidatedAdministration: jest.fn(async ({ validateClinicalInTx }) => {
-        // 3000 + 1000 === 4000 (igualdad exacta permitida)
-        validateClinicalInTx({}, [], new Prisma.Decimal(3000));
+      executeAtomicAdministration: jest.fn(async ({ hooks, scannedQrCode, actorId }) => {
+        hooks.validateAllRules({
+          dose,
+          allergies: [],
+          accumulated24h: new Prisma.Decimal(3000),
+        });
         return {
-          id: 'adm-2',
-          scheduledDoseId: 'dose-2',
-          patientId: 'pat-2',
-          administeredById: 'enf-1',
-          auditLogId: 'aud-2',
-          scannedQrCode: 'SAMED-PAT-0002',
-          doseMg: new Prisma.Decimal(1000),
-          administeredAt: new Date('2026-12-15T14:00:00Z'),
-          notes: null,
+          administration: {
+            id: 'adm-2',
+            scheduledDoseId: 'dose-2',
+            patientId: 'pat-2',
+            administeredById: actorId,
+            auditLogId: 'aud-2',
+            scannedQrCode,
+            doseMg: dose.doseMg,
+            administeredAt: new Date('2026-12-15T14:00:00Z'),
+            notes: null,
+          },
+          prescriptionCompleted: false,
         };
       }),
       auditBlockedAttempt: jest.fn(async () => undefined),
@@ -87,11 +96,14 @@ describe('Cleanroom INC-CR-2 (TC-113, TC-114, TC-115)', () => {
   });
 
   it('TC-115: bloquea INV-003 (CA-03) cuando S_24h + actual > max_daily_dose_mg (multi-prescripcion)', async () => {
+    const dose = makeDose();
     const repo = {
-      findDoseContext: jest.fn(async () => makeDose()),
-      persistValidatedAdministration: jest.fn(async ({ validateClinicalInTx }) => {
-        // 3500 (acumulado de 2 prescripciones) + 1000 = 4500 > 4000
-        validateClinicalInTx({}, [], new Prisma.Decimal(3500));
+      executeAtomicAdministration: jest.fn(async ({ hooks }) => {
+        hooks.validateAllRules({
+          dose,
+          allergies: [],
+          accumulated24h: new Prisma.Decimal(3500),
+        });
         return {};
       }),
       auditBlockedAttempt: jest.fn(async () => undefined),

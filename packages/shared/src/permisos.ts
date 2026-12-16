@@ -68,3 +68,11 @@ export const PERMISOS_POR_ROL: Record<Role, readonly PermisoAccion[]> = {
 export function tienePermiso(rol: Role, accion: PermisoAccion): boolean {
   return PERMISOS_POR_ROL[rol]?.includes(accion) ?? false;
 }
+
+/**
+ * Determina si el rol puede consultar datos clinicos del paciente (RNF-108).
+ * ADMINISTRADOR y AUDITOR estan excluidos de datos clinicos mutables.
+ */
+export function esRolClinico(rol: Role): boolean {
+  return rol === Role.MEDICO || rol === Role.FARMACEUTICO || rol === Role.ENFERMERIA;
+}

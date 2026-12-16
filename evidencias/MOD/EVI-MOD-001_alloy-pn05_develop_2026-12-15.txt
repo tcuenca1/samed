@@ -1,0 +1,26 @@
+# Evidencia EVI-MOD-001 — Verificación formal en Alloy 6.2.0 (`samed_admin_dosis.als`)
+
+ID: EVI-MOD-001
+Tipo: MOD (Verificación de modelo formal)
+Versión evaluada: develop (post PR #14, previa a lb-esp-1.0)
+Fecha: 2026-12-15
+Herramienta: Alloy Analyzer 6.2.0 (org.alloytools.alloy.dist.jar) sobre OpenJDK 17.0.21.1 (Windows)
+Artefacto verificado: docs/06_modelo_verificacion/samed_admin_dosis.als (CI-501, v1)
+IDs respaldados: CI-501, CI-502, INV-001..INV-006, PRO-001..PRO-006, RN-001..RN-006, RF-014, RF-032
+Estado: Válida
+
+## Comando ejecutado
+java -jar C:\Tools\alloy\org.alloytools.alloy.dist.jar exec -f -o <outDir> docs/06_modelo_verificacion/samed_admin_dosis.als
+
+## Salida literal de Alloy 6.2.0
+00. run   escenarioValido                               0       1/1     SAT
+01. check PRO_001_NoAdminSinValidada                    0               UNSAT
+02. check PRO_002_NoAdminConAlergia                     0               UNSAT
+03. check PRO_003_NoExcedeDosisMaxima                   0               UNSAT
+04. check PRO_004_UnicidadAdministracion                0               UNSAT
+05. check PRO_005_QRyAuditoriaObligatorios              0               UNSAT
+06. check PRO_006_EstadosBloqueadosYSeparacionFunciones 0               UNSAT
+
+## Interpretación técnica
+- `run escenarioValido for 5 but 6 Int` -> SAT (1/1): existe al menos una instancia clínica válida con administración de dosis, paciente con alergias y prescripción rechazada. Esto demuestra que el modelo NO es vacuamente verdadero ni contradictorio.
+- `check PRO_001..PRO_006 for 6 but 6 Int` -> UNSAT (0 contraejemplos): no existe ningún contraejemplo dentro del alcance declarado (hasta 6 átomos por signatura, enteros de 6 bits) que viole las 6 propiedades críticas.

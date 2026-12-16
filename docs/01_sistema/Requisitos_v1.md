@@ -1,9 +1,9 @@
 # Catálogo de requisitos de SAMed
 
-Versión: v1 · 2026-12-14 · Responsable: Juan · Estado: Propuesto · Datos sintéticos
+Versión: v1 · 2026-12-14 (actualizado 2026-12-15 con controles de seguridad y objetivos de confiabilidad) · Responsable: Juan · Estado: Propuesto · Datos sintéticos
 
-Fuentes: `docs/00_proyecto/Enunciado.md` §14, `docs/01_sistema/Ficha_SAMed_v1.md`, `docs/07_configuracion/Convencion_IDs.md`.
-"Propuesto" junto a un valor = decisión de este documento, pendiente de que el equipo la confirme. "Sin dato" = falta y se indica quién lo aporta.
+Fuentes: `docs/00_proyecto/Enunciado.md` §14, `docs/01_sistema/Ficha_SAMed_v1.md`, `docs/07_configuracion/Convencion_IDs.md`, `docs/02_seguridad/RNF_Seguridad_v1.md`, `docs/02_seguridad/Matriz_Seguridad_v1.md`, `docs/03_confiabilidad/Plan_Inyeccion_Fallos_v1.md`.
+"Propuesto" junto a un valor = decisión pendiente de que el equipo la confirme. Los valores aprobados en `ACT-002` (aviso previo de 15 min, atraso de 30 min, bloqueo sin conexión `RNF-015`, Android 11 / API 30) ya no llevan la etiqueta. "Sin dato" = falta y se indica quién lo aporta.
 
 ## 1. Reglas de negocio
 
@@ -45,32 +45,48 @@ Fuentes: `docs/00_proyecto/Enunciado.md` §14, `docs/01_sistema/Ficha_SAMed_v1.m
 | RF-023 | permitir buscar pacientes por nombre o identificador | PN-01 | — | medio | RF-11 | Devuelve solo coincidencias y solo a roles autorizados |
 | RF-024 | listar las dosis pendientes filtradas por paciente y hora | PN-05, PN-06 | — | alto | RF-11 | No incluye dosis Administradas, Omitidas ni Canceladas |
 | RF-025 | generar un tablero de dosis administradas, omitidas y atrasadas por rango de fechas | PN-05, PN-06 | — | medio | RF-12 | Los totales coinciden con los registros de un conjunto de datos de prueba |
-| RF-026 | notificar a Enfermería las dosis pendientes próximas | PN-06 | — | alto | RF-13 | La alerta aparece 15 min antes de la hora programada (propuesto, configurable) |
-| RF-027 | alertar las dosis atrasadas | PN-06 | — | crítico | RF-13 | Una dosis Programada o Dispensada con más de 30 min de atraso (propuesto) queda marcada y alertada |
+| RF-026 | notificar a Enfermería las dosis pendientes próximas | PN-06 | — | alto | RF-13 | La alerta aparece 15 min antes de la hora programada (`ACT-002`, configurable) |
+| RF-027 | alertar las dosis atrasadas | PN-06 | — | crítico | RF-13 | Una dosis Programada o Dispensada con más de 30 min de atraso (`ACT-002`) queda marcada y alertada |
 | RF-028 | consultar un servicio externo de interacciones durante la validación | PN-03 | — | alto | RF-14 | La pantalla de validación muestra las interacciones que devuelve el servicio simulado |
 | RF-029 | exigir revisión manual explícita cuando el servicio externo no responda | PN-03 | — | crítico | RF-14, RF-09 | Con el servicio caído se muestra "interacciones no verificadas"; validar exige confirmación y queda auditado |
 
+### 2.1 Requisitos funcionales derivados de controles (RF-030 en adelante)
+
+Nacen de `Matriz_Seguridad_v1.md` (`CTL-xxx`, `RSK-xxx`) y de `Plan_Inyeccion_Fallos_v1.md` (`RSK-1xx`, `RNF-201+`). Los valores marcados "propuesto" siguen sin ratificar. Los RF-001 a RF-029 no se tocaron.
+
+| ID | El sistema debe… | PN | RN | Prioridad | Cubre | CTL / RSK | Criterio de aceptación |
+|---|---|---|---|---|---|---|---|
+| RF-030 | bloquear temporalmente el inicio de sesión tras 5 intentos fallidos consecutivos en 15 min (propuesto) | Transversal | — | alto | RF-01 | `CTL-009` / `RSK-009` | El 6.º intento dentro de la ventana responde 429 o 423 durante 15 min de bloqueo (propuesto), con el mismo mensaje que una contraseña errónea; al terminar el bloqueo, credenciales válidas permiten entrar |
+| RF-031 | cerrar automáticamente la sesión de la app móvil tras 5 min sin interacción (propuesto) | PN-05, PN-06 | — | crítico | RF-01 | `CTL-010` / `RSK-010` | Tras 5 min sin interacción la app pide iniciar sesión y una petición con el token anterior responde 401 |
+| RF-032 | impedir que quien emitió una prescripción la valide | PN-03 | RN-001 | crítico | RF-02 | `CTL-005` / `RSK-005` | Si el usuario que valida es el mismo que emitió la prescripción, el servidor responde 403, la prescripción sigue Prescrita y el intento queda auditado |
+| RF-033 | permitir al Farmacéutico modificar el catálogo de medicamentos y sus dosis máximas diarias, guardando en auditoría el valor anterior y el nuevo | PN-03, PN-04 | RN-003 | alto | RF-04, RF-10 | `CTL-012` / `RSK-012` | Un cambio de dosis máxima hecho por el Farmacéutico genera un evento con usuario, valor anterior y valor nuevo; el mismo cambio hecho por otro rol responde 403 y no altera el valor |
+| RF-035 | registrar en auditoría cada rechazo 403 y cada bloqueo de inicio de sesión | Transversal | — | crítico | RF-10 | `CTL-006`, `CTL-009` / `RSK-006`, `RSK-009` | Cada 403 y cada bloqueo genera un registro con usuario (o identificador del intento), acción, entidad, resultado y fecha UTC |
+| RF-036 | expirar la sesión a los 30 min como máximo (propuesto) y exigir nueva autenticación | Transversal | — | crítico | RF-01 | `CTL-010` / `RSK-010` | Un token con más de 30 min recibe 401 en cualquier operación protegida |
+| RF-037 | exponer un servicio de estado (`GET /health`) que indique si la API y la base de datos responden | Transversal | — | alto | RNF-04, RNF-05 | Sin `CTL` (`RSK-100`, `RSK-101`) | Con API y base de datos activas responde 200; con la base de datos detenida responde 503; el cuerpo no incluye datos clínicos, trazas ni secretos |
+
+`RF-034` está reservado y no se usa: ver §7.3.
+
 ## 3. Requisitos no funcionales (rango 001–099)
 
-Los detalles de seguridad (`RNF-101+`, Neyls) y de confiabilidad y rendimiento (`RNF-201+`, Germán) aún no existen en el repositorio. Estas filas fijan la exigencia base.
+Los detalles de seguridad (`RNF-101` a `RNF-112`, Neyls, en `RNF_Seguridad_v1.md`) y de confiabilidad y rendimiento (`RNF-201` a `RNF-206`, Germán, en `Plan_Inyeccion_Fallos_v1.md`) están en sus propios documentos. Estas filas fijan la exigencia base.
 
 | ID | El sistema debe… | PN | RN | Prioridad | Cubre | Criterio de aceptación |
 |---|---|---|---|---|---|---|
 | RNF-001 | aplicar un control a cada riesgo de prioridad alta | Transversal | — | crítico | RNF-01 | Cada riesgo alto de la matriz tiene control y prueba. Detalle: RNF-101+ |
 | RNF-002 | restringir los datos clínicos al rol que los necesita | Transversal | — | crítico | RNF-02 | Administrador no obtiene historia clínica detallada por interfaz ni API. Detalle: RNF-101+ |
 | RNF-003 | conservar consistentes stock, dosis y auditoría ante operaciones concurrentes | PN-04, PN-05 | RN-004, RN-006 | crítico | RNF-03 | Dos solicitudes simultáneas sobre la misma dosis producen un solo registro y el stock nunca es negativo |
-| RNF-004 | cumplir un objetivo de disponibilidad definido | PN-05 | — | crítico | RNF-04 | Disponibilidad medida ≥ objetivo. Objetivo: Sin dato (Germán, RNF-201+) |
-| RNF-005 | registrar los datos de fallos y recuperaciones para calcular MTTF, MTTR, MTBF y disponibilidad | Transversal | — | alto | RNF-05 | Cada fallo registrado tiene inicio, fin y componente; con ellos se reproducen los cálculos. Detalle: RNF-201+ |
-| RNF-006 | registrar una administración dentro del tiempo de respuesta definido | PN-05 | — | alto | RNF-06 | Prueba de carga cumple el umbral. Umbral y carga: Sin dato (Germán, RNF-201+) |
+| RNF-004 | cumplir un objetivo de disponibilidad definido | PN-05 | — | crítico | RNF-04 | Disponibilidad ≥ 98.0 % en la ventana controlada de 60 min definida en `RNF-201` (`MET-001`) |
+| RNF-005 | registrar los datos de fallos y recuperaciones para calcular MTTF, MTTR, MTBF y disponibilidad | Transversal | — | alto | RNF-05 | Cada fallo registrado tiene inicio, fin y componente; con ellos se reproducen los cálculos con los umbrales de `RNF-202` (MTTR ≤ 1 min) y `RNF-203` (MTTF ≥ 60 min, MTBF ≥ 61 min) |
+| RNF-006 | registrar una administración dentro del tiempo de respuesta definido | PN-05 | — | alto | RNF-06 | La prueba de carga cumple los umbrales de `RNF-204`: p95 ≤ 500 ms, p99 ≤ 1000 ms y error < 1 % con 20 usuarios concurrentes durante 2 min |
 | RNF-007 | permitir completar una administración sin ayuda | PN-05 | RN-005 | alto | RNF-07 | 5 de 5 participantes de prueba la completan en ≤ 2 min y sin errores de paciente (propuesto) |
 | RNF-008 | funcionar en dos navegadores actuales | Transversal | — | alto | RNF-08 | Los flujos principales pasan en Chrome y Firefox (propuesto); se registran las versiones |
 | RNF-009 | adaptar la web a escritorio y móvil | Transversal | — | medio | RNF-08 | A 1366×768 y 360×800 px (propuesto) no hay desplazamiento horizontal ni controles inaccesibles |
-| RNF-010 | funcionar en las versiones de Android declaradas | PN-05, PN-06 | — | alto | RNF-09 | PN-05 y PN-06 pasan en la versión mínima declarada. Versión: Sin dato (Neyls) |
+| RNF-010 | funcionar en las versiones de Android declaradas | PN-05, PN-06 | — | alto | RNF-09 | PN-05 y PN-06 pasan en Android 11 (API 30), versión mínima declarada en `RNF_Seguridad_v1.md` §2 (`ACT-002`) |
 | RNF-011 | organizarse en módulos que separen interfaz, lógica y persistencia | Transversal | — | medio | RNF-10 | La revisión del código confirma que la interfaz no accede a la base de datos y que las reglas viven en el servidor |
 | RNF-012 | mantener la cadena Requisito → Riesgo/Control → Especificación → Código → Prueba → Resultado → Evidencia | Transversal | — | crítico | RNF-11 | La matriz maestra no tiene requisitos críticos con columnas vacías |
 | RNF-013 | recuperar el proceso de administración tras la caída de la API o la base de datos sin perder ni duplicar registros | PN-05 | RN-004, RN-006 | crítico | RNF-12 | Prueba de inyección de fallo: tras reiniciar, lo confirmado persiste y el reintento no duplica |
 | RNF-014 | respaldar cada afirmación de cumplimiento con evidencia ligada a la versión evaluada | Transversal | — | crítico | RNF-13 | Cada EVI indica tag o commit, ambiente, fecha, pasos y resultado |
-| RNF-015 | impedir registrar administraciones desde el móvil sin conexión (propuesto) | PN-05 | RN-003, RN-004 | crítico | RNF-03, RNF-12 | Sin conexión se ve la última lista con aviso de su antigüedad y el botón de confirmar está bloqueado |
+| RNF-015 | impedir registrar administraciones desde el móvil sin conexión (`ACT-002`) | PN-05 | RN-003, RN-004 | crítico | RNF-03, RNF-12 | Sin conexión se ve la última lista con aviso de su antigüedad y el botón de confirmar está bloqueado |
 
 ## 4. Criterios de aceptación del proceso crítico (PN-05)
 
@@ -113,16 +129,16 @@ Los detalles de seguridad (`RNF-101+`, Neyls) y de confiabilidad y rendimiento (
 
 | Enunciado | Cubierto por |
 |---|---|
-| RF-01 | RF-001, RF-002 |
-| RF-02 | RF-003 |
+| RF-01 | RF-001, RF-002, RF-030, RF-031, RF-036 |
+| RF-02 | RF-003, RF-032 |
 | RF-03 | RF-004, RF-005 |
-| RF-04 | RF-006 a RF-009, RF-011 a RF-016 |
+| RF-04 | RF-006 a RF-009, RF-011 a RF-016, RF-033 |
 | RF-05 | RF-007, RF-009, RF-010, RF-013, RF-016 |
 | RF-06 | RF-014 |
 | RF-07 | RF-017 |
 | RF-08 | RF-018 |
 | RF-09 | RF-019, RF-020, RF-029 |
-| RF-10 | RF-021, RF-022 |
+| RF-10 | RF-021, RF-022, RF-033, RF-035 |
 | RF-11 | RF-022, RF-023, RF-024 |
 | RF-12 | RF-025 |
 | RF-13 | RF-026, RF-027 |
@@ -130,8 +146,8 @@ Los detalles de seguridad (`RNF-101+`, Neyls) y de confiabilidad y rendimiento (
 | RNF-01 | RNF-001 |
 | RNF-02 | RNF-002 |
 | RNF-03 | RNF-003, RNF-015 |
-| RNF-04 | RNF-004 |
-| RNF-05 | RNF-005 |
+| RNF-04 | RNF-004, RF-037 |
+| RNF-05 | RNF-005, RF-037 |
 | RNF-06 | RNF-006 |
 | RNF-07 | RNF-007 |
 | RNF-08 | RNF-008, RNF-009 |
@@ -143,6 +159,44 @@ Los detalles de seguridad (`RNF-101+`, Neyls) y de confiabilidad y rendimiento (
 
 ## 6. Pendientes
 
-- Sin dato: objetivo de disponibilidad, tiempo de respuesta y carga (Germán); versiones de Android (Neyls); máximos diarios del catálogo sintético (Juan con Germán).
-- Por confirmar: todo valor marcado "propuesto" y las precisiones de la §1.
+- Sin dato: máximos diarios del catálogo sintético (Juan con Germán). Los umbrales de disponibilidad, rendimiento y versión de Android ya están enlazados en `RNF-004`, `RNF-005`, `RNF-006` y `RNF-010`; ningún valor ha sido medido todavía.
+- Por confirmar: lo que sigue marcado "propuesto" (5 intentos en 15 min, bloqueo de 15 min, cierre a los 5 min, sesión de 30 min, `RNF-007`, `RNF-008`, `RNF-009` y las precisiones de la §1).
 - El acceso de emergencia (Ficha §7) queda fuera de esta línea base: es el candidato a requisito contradictorio frente a RN-001.
+
+## 7. Retroalimentación de controles
+
+### 7.1 Controles de seguridad y requisito que los implementa
+
+| Control | Riesgo | Requisito que lo implementa | Observación |
+|---|---|---|---|
+| `CTL-001` | `RSK-001` | RF-014, `CA-05`, `RNF-109` | Sin RF nuevo |
+| `CTL-002` | `RSK-002` | RF-014, RF-020, `CA-04`, `RNF-003` | Sin RF nuevo |
+| `CTL-003` | `RSK-003` | RF-007, RF-010, `CA-02` | Sin RF nuevo |
+| `CTL-004` | `RSK-004` | RF-010, `CA-03` | Sin RF nuevo |
+| `CTL-005` | `RSK-005` | RF-016, RF-032, `CA-01` | Separación de funciones: RF-032 |
+| `CTL-006` | `RSK-006` | RF-003, RF-035 | Auditoría de 403: RF-035 |
+| `CTL-007` | `RSK-007` | `RNF-002`, `RNF-108` | Sin RF nuevo |
+| `CTL-008` | `RSK-008` | RF-018, RF-019 | Sin RF nuevo |
+| `CTL-009` | `RSK-009` | RF-001, RF-030, RF-035 | Bloqueo: RF-030; contraseñas con hash: `RNF-102` |
+| `CTL-010` | `RSK-010` | RF-002, RF-005, RF-031, RF-036 | Móvil: RF-031; sesión máxima: RF-036; almacenamiento seguro: `RNF-111` |
+| `CTL-011` | `RSK-011` | RF-020, RF-021, RF-022, `CA-06` | Sin RF nuevo |
+| `CTL-012` | `RSK-012` | RF-012, RF-013, RF-033 | Catálogo: RF-033 |
+| `CTL-013` | `RSK-013` | RF-028, RF-029 | Tiempo límite: `RNF-112`, `RNF-206` |
+| `CTL-014` | `RSK-014` | RF-019 | Escaneo de secretos: `RNF-110` |
+| `CTL-015` | `RSK-015` | RNF-015, RNF-013 | Sin RF nuevo |
+
+### 7.2 Escenarios de fallo de confiabilidad
+
+| Escenario | Riesgo | Requisito | Observación |
+|---|---|---|---|
+| `FAL-001`, `FAL-002` | `RSK-100`, `RSK-101` | RNF-004, RNF-005, RNF-013, RF-037 | Umbrales en `RNF-201`, `RNF-202`, `RNF-205` |
+| `FAL-003` | `RSK-102` | RF-028, RF-029 | `RNF-206` |
+| `FAL-004` | `RSK-103` | RNF-015 | Sin RF nuevo |
+| `FAL-005` | `RSK-104` | RF-020, RF-021 | `CA-06` |
+| `FAL-006` | `RSK-105` | RF-014, RNF-003 | `CA-04` |
+| `FAL-007`, `FAL-008` | `RSK-106`, `RSK-107` | RNF-005, RNF-013 | Rotación de logs y respaldo son procedimientos de operación; no se convierten en RF |
+
+### 7.3 Lo que no se convirtió en requisito
+
+- `RF-034` queda reservado para la pre-verificación en PN-05 que propone `Matriz_Seguridad_v1.md` §5 (`RES-001`). No se redacta porque cambia el flujo del proceso crítico y necesita una decisión del equipo (RFC si se acepta). El ID no se reutiliza.
+- Numeración frente a la propuesta de `Matriz_Seguridad_v1.md` §5: `RF-030`, `RF-032` y `RF-033` coinciden con lo propuesto. El cierre automático y la expiración de sesión, que allí van juntos en `RF-031`, se separaron en `RF-031` y `RF-036` (un comportamiento por requisito). Quien cite `RF-034` en esa matriz (`RES-001`) debe leer esta sección.

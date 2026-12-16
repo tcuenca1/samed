@@ -1,0 +1,14 @@
+﻿# EVI-MOD-002 — Ejecución real Alloy 6.2.0 sobre samed_admin_dosis_v2.als (INC-001)
+# Fecha: 2026-12-15 | Rama: docs/inc-001-alloy-v2 | OpenJDK 17.0.21.1 + Alloy 6.2.0
+# Comando: java -jar C:\Tools\alloy\org.alloytools.alloy.dist.jar exec -f -o <outDir> docs/06_modelo_verificacion/samed_admin_dosis_v2.als
+
+00. run   exp1_contradiccionDirectaV1     0       UNSAT
+01. check exp2_PRO_001_Original_ChocaConEmergencia     0         1/1     SAT
+02. check PRO_001v2_DisyuncionControlada     0       UNSAT
+03. check PRO_002_NoAdminConAlergia     0       UNSAT
+04. check PRO_003_NoExcedeDosisMaxima     0       UNSAT
+05. check PRO_004_UnicidadAdministracion     0       UNSAT
+06. check PRO_005_QRyAuditoriaObligatorios     0       UNSAT
+07. check PRO_006v2_EstadosBloqueadosYSeparacionFunciones     0       UNSAT
+08. check PRO_007_EmergenciaConMotivoKitYAlerta     0       UNSAT
+09. run   exp4_escenarioEmergenciaCoexiste     0         1/1     SAT

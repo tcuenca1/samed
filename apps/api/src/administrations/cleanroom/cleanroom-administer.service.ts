@@ -25,6 +25,8 @@ export class CleanroomAdministerService {
         actorId,
         scannedQrCode: dto.scannedQrCode.trim(),
         notes: dto.notes,
+        emergencyOverride: dto.emergencyOverride,
+        emergencyReason: dto.emergencyReason,
         hooks: {
           validateAllRules: ({ dose, allergies, accumulated24h }) => {
             observedPatientId = dose.patientId;
@@ -33,6 +35,8 @@ export class CleanroomAdministerService {
               prescriptionStatus: dose.prescription.status,
               doseStatus: dose.status,
               batchId: dose.batchId,
+              emergencyOverride: dto.emergencyOverride,
+              emergencyReason: dto.emergencyReason,
             });
 
             assertPatientQrMatches(dto.scannedQrCode, dose.patient.qrCode);

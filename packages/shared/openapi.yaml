@@ -91,6 +91,12 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          description: Cuenta bloqueada temporalmente por 5 intentos fallidos consecutivos (RF-030, RNF-104)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /auth/logout:
     post:
@@ -1488,6 +1494,15 @@ components:
         notes:
           type: string
           maxLength: 500
+        emergencyOverride:
+          type: boolean
+          default: false
+          description: Activa el flujo acotado de emergencia en paro/código rojo (`RF-034`, `INC-001`, `INV-001v2`).
+        emergencyReason:
+          type: string
+          minLength: 10
+          maxLength: 500
+          description: Motivo clínico obligatorio cuando `emergencyOverride` es `true` (`RF-034`).
 
     DoseAdministration:
       type: object

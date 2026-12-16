@@ -123,8 +123,21 @@ export const AdministerDoseRequestSchema = z
   .object({
     scannedQrCode: z.string().trim().min(4).max(120),
     notes: z.string().trim().max(500).optional(),
+    emergencyOverride: z.boolean().optional(),
+    emergencyReason: z.string().trim().max(500).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((val, ctx) => {
+    if (val.emergencyOverride) {
+      if (!val.emergencyReason || val.emergencyReason.trim().length < 10) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['emergencyReason'],
+          message: 'Motivo clinico de emergencia obligatorio (minimo 10 caracteres, RF-034).',
+        });
+      }
+    }
+  });
 
 export const OmitDoseRequestSchema = z
   .object({

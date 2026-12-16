@@ -8,3 +8,63 @@ jobs:
         with: {fetch-depth: 0}
       - uses: gitleaks/gitleaks-action@v2
         env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+
+  shared-and-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build packages/shared
+        working-directory: packages/shared
+        run: npm ci && npm run build
+      - name: Build and test apps/api
+        working-directory: apps/api
+        run: |
+          npm ci
+          npx prisma generate
+          npm run build
+          npm test
+
+  mobile-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Typecheck and test apps/mobile
+        working-directory: apps/mobile
+        run: |
+          npm install --legacy-peer-deps
+          npm run typecheck
+          npm test
+
+  metricas-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run scripts/metricas unit tests
+        run: python -m unittest discover -s scripts/metricas
+
+  web-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and test apps/web (cuando este presente)
+        run: |
+          if [ -f apps/web/package.json ]; then
+            cd apps/web
+            npm ci
+            npm run build
+            npm test -- --run
+          else
+            echo "apps/web aun no integrado en esta rama; omitido."
+          fi

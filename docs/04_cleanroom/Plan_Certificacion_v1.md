@@ -68,7 +68,7 @@ Cada corrida oficial de certificación genera y archiva artefactos inmutables li
 
 Todos los casos pertenecen al rango asignado a Terry (`TC-300..399` según `Convencion_IDs.md` §2) y se mantienen en estado **`No ejecutado`** hasta la construcción y despliegue de `v1.0.0`.
 
-> Nota de trazabilidad: `RF-034` permanece **reservado** y no se asigna a ningún caso de prueba (ver `Requisitos_v1.md` §7.3).
+> Nota de trazabilidad: `RF-034` ya no está reservado: por `INC-001` define la administración de emergencia acotada (`Requisitos_v1.md` §2.2). No se asigna a ningún caso estadístico de este plan (que certifica el flujo estándar de `PN-05`); sus casos de prueba son **Sin dato** (los propone Juan en `TC-001..099`).
 
 | ID | Estrato / Escenario | N en muestra (`N = 100`) | Descripción y condición de paso | Requisitos cubiertos | `ESP` / `INV` | `PRO` (Alloy) | Estado | Evidencia prevista |
 |---|---|---:|---|---|---|---|---|---|

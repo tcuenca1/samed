@@ -1,6 +1,6 @@
 # Informe del requisito contradictorio `INC-001` — administración de emergencia frente a `RN-001`
 
-ID: `CI-814` · Versión: `v1` · Fecha: `2026-12-15` · Responsable: Juan (con Neyls para la evidencia del modelo) · Estado: `Propuesto` · Datos 100 % sintéticos
+ID: `CI-814` · Versión: `v1.1` · Fecha: `2026-12-15` · Responsable: Juan + Neyls + Terry (CCB) · Estado: `Aprobado (lb-esp-1.1)` · Datos 100 % sintéticos
 
 Entregable `E11` del plan (Enunciado §6). Fuentes: `docs/01_sistema/Requisitos_v1.md` (`RF-014`, `RN-001` a `RN-006`, `RF-034` §2.2), `docs/05_especificacion/Especificacion_Formal_v1.md` y `Especificacion_Formal_v2.md` (`CI-402`), `docs/06_modelo_verificacion/samed_admin_dosis.als` y `Expediente_Verificacion_v1.md` (`CI-501`, `CI-502`, `EVI-MOD-001`), `docs/01_sistema/Ficha_SAMed_v1.md` §7, `docs/00_proyecto/Enunciado.md` §6.
 
@@ -8,10 +8,23 @@ Entregable `E11` del plan (Enunciado §6). Fuentes: `docs/01_sistema/Requisitos_
 
 | Pregunta del enunciado | Respuesta | Sustento |
 |---|---|---|
-| ¿Pueden coexistir `RN-001` y el requisito nuevo? | **El requisito nuevo tal como se propone (sin límites) no puede coexistir con `RN-001`/`INV-001`.** Una versión **acotada** sí puede coexistir si se reformula `INV-001` como `INV-001v2` y se agrega `INV-007` | Demostración desde las fórmulas (§3). Confirmación con Alloy: **pendiente** (`EVI-MOD-002`, Neyls, §4) |
+| ¿Pueden coexistir `RN-001` y el requisito nuevo? | **El requisito nuevo tal como se propone (sin límites) no puede coexistir con `RN-001`/`INV-001`.** Una versión **acotada** sí coexiste al reformular `INV-001` como `INV-001v2` y agregar `INV-007` | Demostración formal (§3) + ejecución real en Alloy 6.2.0 (`EVI-MOD-002`, §4) |
 | Decisión | Rechazar la excepción irrestricta y aceptar la coexistencia acotada (`RF-034` reformulado) | §5 |
 
-**Lo que no está hecho:** el modelo Alloy v2 no existe y `EVI-MOD-002` tampoco. Este informe **no afirma ningún resultado de Alloy**; deja el lugar y los comandos para que Neyls los complete.
+**Estado de verificación formal:** **Verificado en Alloy 6.2.0** (`evidencias/MOD/EVI-MOD-002_alloy-inc001_develop_2026-12-15.txt`, `Expediente_Verificacion_v2.md`) y en pruebas unitarias Cleanroom (`TC-119`, `TC-120` en `apps/api/test/administrations/inc-001-emergencia.spec.ts`, 20/20 passed).
+
+## 4. Evidencia de verificación (resultados reales en Alloy 6.2.0 — `EVI-MOD-002`)
+
+Ejecución real con `java -jar C:\Tools\alloy\org.alloytools.alloy.dist.jar exec -f -o <outDir> docs/06_modelo_verificacion/samed_admin_dosis_v2.als` (`OpenJDK 17.0.21.1` + `Alloy 6.2.0`):
+
+| N.º | Comando Alloy 6 | Qué demuestra | Resultado real (`EVI-MOD-002`) |
+|---|---|---|---|
+| 1 | `run exp1_contradiccionDirectaV1 for 5 but 6 Int` | Contradicción directa entre `INV-001` original y `RF-034-crudo` | **`UNSAT`** (instancia imposible confirmada) |
+| 2 | `check exp2_PRO_001_Original_ChocaConEmergencia for 6 but 6 Int` | Contraejemplo de `PRO-001` original ante administración sobre `Prescrita` | **`1/1 SAT`** (**contraejemplo real encontrado**) |
+| 3 | `check PRO_001v2`, `PRO_002..005`, `PRO_006v2`, `PRO_007 for 6 but 6 Int` | Coexistencia acotada (`INV-001v2`, `INV-007` e `INV-002..006`) | **`UNSAT`** (0 contraejemplos en 7/7 propiedades) |
+| 4 | `run exp4_escenarioEmergenciaCoexiste for 5 but 6 Int` | No vacuidad (flujo estándar + emergencia + alergias en el mismo modelo) | **`1/1 SAT`** (escenario válido no vacío) |
+
+Evidencia literal: `evidencias/MOD/EVI-MOD-002_alloy-inc001_develop_2026-12-15.txt` · Expediente: `docs/06_modelo_verificacion/Expediente_Verificacion_v2.md` · Pruebas Cleanroom: `TC-119`, `TC-120` (`Pasa`, 20/20 suites API).
 
 ## 1. Requisito original y requisito nuevo
 

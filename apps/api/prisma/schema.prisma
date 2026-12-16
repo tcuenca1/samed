@@ -1,0 +1,284 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MEDICO
+  FARMACEUTICO
+  ENFERMERIA
+  ADMINISTRADOR
+  AUDITOR
+}
+
+enum PrescriptionStatus {
+  BORRADOR
+  PRESCRITA
+  VALIDADA
+  RECHAZADA
+  CANCELADA
+  SUSPENDIDA
+  COMPLETADA
+}
+
+enum DoseStatus {
+  PROGRAMADA
+  DISPENSADA
+  ADMINISTRADA
+  OMITIDA
+  CANCELADA
+}
+
+enum AlertType {
+  PROXIMA
+  ATRASADA
+  ATRASADA_SIN_DISPENSAR
+}
+
+enum AuditResult {
+  EXITO
+  BLOQUEADO
+  ERROR
+}
+
+model User {
+  id                  String   @id @default(uuid()) @db.Uuid
+  username            String   @unique @db.VarChar(60)
+  passwordHash        String   @map("password_hash")
+  fullName            String   @map("full_name") @db.VarChar(120)
+  role                Role
+  isActive            Boolean  @default(true) @map("is_active")
+  failedLoginAttempts Int      @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  refreshTokens         RefreshToken[]
+  admittedPatients      Patient[]            @relation("PatientAdmittedBy")
+  recordedAllergies     Allergy[]            @relation("AllergyRecordedBy")
+  prescribedOrders      Prescription[]       @relation("PrescriptionPrescribedBy")
+  validatedOrders       Prescription[]       @relation("PrescriptionValidatedBy")
+  registeredBatches     MedicationBatch[]    @relation("BatchRegisteredBy")
+  dispensedDoses        ScheduledDose[]      @relation("DoseDispensedBy")
+  omittedDoses          ScheduledDose[]      @relation("DoseOmittedBy")
+  administrations       DoseAdministration[] @relation("DoseAdministeredBy")
+  auditLogs             AuditLog[]           @relation("AuditLogUser")
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId], map: "idx_refresh_tokens_user")
+  @@map("refresh_tokens")
+}
+
+model Patient {
+  id               String   @id @default(uuid()) @db.Uuid
+  documentNumber   String   @unique @map("document_number") @db.VarChar(40)
+  qrCode           String   @unique @map("qr_code") @db.VarChar(120)
+  fullName         String   @map("full_name") @db.VarChar(120)
+  birthDate        DateTime @map("birth_date") @db.Date
+  ward             String?  @db.VarChar(60)
+  bed              String?  @db.VarChar(30)
+  noKnownAllergies Boolean  @default(true) @map("no_known_allergies")
+  admittedById     String   @map("admitted_by_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  admittedBy      User                 @relation("PatientAdmittedBy", fields: [admittedById], references: [id])
+  allergies       Allergy[]
+  prescriptions   Prescription[]
+  scheduledDoses  ScheduledDose[]
+  administrations DoseAdministration[]
+  alerts          Alert[]
+  auditLogs       AuditLog[]
+
+  @@index([fullName], map: "idx_patients_full_name")
+  @@map("patients")
+}
+
+model Allergy {
+  id               String   @id @default(uuid()) @db.Uuid
+  patientId        String   @map("patient_id") @db.Uuid
+  activeIngredient String   @map("active_ingredient") @db.VarChar(120)
+  severity         String?  @db.VarChar(20)
+  notes            String?  @db.VarChar(500)
+  recordedById     String   @map("recorded_by_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  patient    Patient @relation(fields: [patientId], references: [id])
+  recordedBy User    @relation("AllergyRecordedBy", fields: [recordedById], references: [id])
+
+  @@unique([patientId, activeIngredient], map: "uq_allergies_patient_ingredient")
+  @@map("allergies")
+}
+
+model Medication {
+  id               String   @id @default(uuid()) @db.Uuid
+  code             String   @unique @db.VarChar(40)
+  name             String   @db.VarChar(120)
+  activeIngredient String   @map("active_ingredient") @db.VarChar(120)
+  maxDailyDoseMg   Decimal  @map("max_daily_dose_mg") @db.Decimal(10, 2)
+  unit             String   @default("mg") @db.VarChar(20)
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  prescriptions Prescription[]
+  batches       MedicationBatch[]
+
+  @@map("medications")
+}
+
+model Prescription {
+  id                    String             @id @default(uuid()) @db.Uuid
+  patientId             String             @map("patient_id") @db.Uuid
+  medicationId          String             @map("medication_id") @db.Uuid
+  prescribedById        String             @map("prescribed_by_id") @db.Uuid
+  validatedById         String?            @map("validated_by_id") @db.Uuid
+  status                PrescriptionStatus @default(BORRADOR)
+  doseMg                Decimal            @map("dose_mg") @db.Decimal(10, 2)
+  route                 String             @db.VarChar(40)
+  frequencyHours        Int                @map("frequency_hours")
+  durationDays          Int                @map("duration_days")
+  rejectionReason       String?            @map("rejection_reason") @db.VarChar(500)
+  suspensionReason      String?            @map("suspension_reason") @db.VarChar(500)
+  interactionsChecked   Boolean            @default(false) @map("interactions_checked")
+  manualReviewConfirmed Boolean            @default(false) @map("manual_review_confirmed")
+  manualReviewNotes     String?            @map("manual_review_notes") @db.VarChar(500)
+  emittedAt             DateTime?          @map("emitted_at")
+  validatedAt           DateTime?          @map("validated_at")
+  suspendedAt           DateTime?          @map("suspended_at")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+
+  patient        Patient         @relation(fields: [patientId], references: [id])
+  medication     Medication      @relation(fields: [medicationId], references: [id])
+  prescribedBy   User            @relation("PrescriptionPrescribedBy", fields: [prescribedById], references: [id])
+  validatedBy    User?           @relation("PrescriptionValidatedBy", fields: [validatedById], references: [id])
+  scheduledDoses ScheduledDose[]
+
+  @@index([patientId, status], map: "idx_prescriptions_patient_status")
+  @@map("prescriptions")
+}
+
+model MedicationBatch {
+  id                String   @id @default(uuid()) @db.Uuid
+  medicationId      String   @map("medication_id") @db.Uuid
+  lotNumber         String   @map("lot_number") @db.VarChar(60)
+  quantityInitial   Int      @map("quantity_initial")
+  quantityAvailable Int      @map("quantity_available")
+  expirationDate    DateTime @map("expiration_date") @db.Date
+  registeredById    String   @map("registered_by_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  medication     Medication      @relation(fields: [medicationId], references: [id])
+  registeredBy   User            @relation("BatchRegisteredBy", fields: [registeredById], references: [id])
+  scheduledDoses ScheduledDose[]
+
+  @@unique([medicationId, lotNumber], map: "uq_batches_med_lot")
+  @@index([medicationId, expirationDate], map: "idx_batches_med_exp")
+  @@map("medication_batches")
+}
+
+model ScheduledDose {
+  id             String     @id @default(uuid()) @db.Uuid
+  prescriptionId String     @map("prescription_id") @db.Uuid
+  patientId      String     @map("patient_id") @db.Uuid
+  batchId        String?    @map("batch_id") @db.Uuid
+  dispensedById  String?    @map("dispensed_by_id") @db.Uuid
+  omittedById    String?    @map("omitted_by_id") @db.Uuid
+  status         DoseStatus @default(PROGRAMADA)
+  doseMg         Decimal    @map("dose_mg") @db.Decimal(10, 2)
+  scheduledAt    DateTime   @map("scheduled_at")
+  dispensedAt    DateTime?  @map("dispensed_at")
+  omittedAt      DateTime?  @map("omitted_at")
+  omissionReason String?    @map("omission_reason") @db.VarChar(500)
+  version        Int        @default(1)
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  prescription   Prescription        @relation(fields: [prescriptionId], references: [id])
+  patient        Patient             @relation(fields: [patientId], references: [id])
+  batch          MedicationBatch?    @relation(fields: [batchId], references: [id])
+  dispensedBy    User?               @relation("DoseDispensedBy", fields: [dispensedById], references: [id])
+  omittedBy      User?               @relation("DoseOmittedBy", fields: [omittedById], references: [id])
+  administration DoseAdministration?
+  alerts         Alert[]
+
+  @@index([status, scheduledAt], map: "idx_doses_status_scheduled")
+  @@index([patientId, status, scheduledAt], map: "idx_doses_patient_status_scheduled")
+  @@map("scheduled_doses")
+}
+
+model DoseAdministration {
+  id               String   @id @default(uuid()) @db.Uuid
+  scheduledDoseId  String   @unique @map("scheduled_dose_id") @db.Uuid
+  patientId        String   @map("patient_id") @db.Uuid
+  administeredById String   @map("administered_by_id") @db.Uuid
+  auditLogId       String   @unique @map("audit_log_id") @db.Uuid
+  scannedQrCode    String   @map("scanned_qr_code") @db.VarChar(120)
+  doseMg           Decimal  @map("dose_mg") @db.Decimal(10, 2)
+  administeredAt   DateTime @default(now()) @map("administered_at")
+  notes            String?  @db.VarChar(500)
+
+  scheduledDose  ScheduledDose @relation(fields: [scheduledDoseId], references: [id])
+  patient        Patient       @relation(fields: [patientId], references: [id])
+  administeredBy User          @relation("DoseAdministeredBy", fields: [administeredById], references: [id])
+  auditLog       AuditLog      @relation(fields: [auditLogId], references: [id])
+
+  @@index([patientId, administeredAt], map: "idx_dose_admin_patient_time")
+  @@map("dose_administrations")
+}
+
+model AuditLog {
+  id         String      @id @default(uuid()) @db.Uuid
+  userId     String?     @map("user_id") @db.Uuid
+  patientId  String?     @map("patient_id") @db.Uuid
+  action     String      @db.VarChar(80)
+  entityType String      @map("entity_type") @db.VarChar(60)
+  entityId   String      @map("entity_id") @db.VarChar(80)
+  result     AuditResult
+  reason     String?     @db.VarChar(500)
+  metadata   Json?
+  occurredAt DateTime    @default(now()) @map("occurred_at")
+
+  user           User?               @relation("AuditLogUser", fields: [userId], references: [id])
+  patient        Patient?            @relation(fields: [patientId], references: [id])
+  administration DoseAdministration?
+
+  @@index([occurredAt], map: "idx_audit_occurred_at")
+  @@index([userId, occurredAt], map: "idx_audit_user_time")
+  @@index([patientId, occurredAt], map: "idx_audit_patient_time")
+  @@map("audit_logs")
+}
+
+model Alert {
+  id              String    @id @default(uuid()) @db.Uuid
+  scheduledDoseId String    @map("scheduled_dose_id") @db.Uuid
+  patientId       String    @map("patient_id") @db.Uuid
+  type            AlertType
+  notifyPharmacy  Boolean   @default(false) @map("notify_pharmacy")
+  isResolved      Boolean   @default(false) @map("is_resolved")
+  triggeredAt     DateTime  @default(now()) @map("triggered_at")
+  resolvedAt      DateTime? @map("resolved_at")
+
+  scheduledDose ScheduledDose @relation(fields: [scheduledDoseId], references: [id])
+  patient       Patient       @relation(fields: [patientId], references: [id])
+
+  @@index([isResolved, triggeredAt], map: "idx_alerts_resolved_time")
+  @@map("alerts")
+}

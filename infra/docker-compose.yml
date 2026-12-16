@@ -1,5 +1,8 @@
 # Infraestructura local de SAMed — ID: CI-607
-# Uso: docker compose -f infra/docker-compose.yml --env-file .env up -d
+# Uso base (PostgreSQL + Mock de interacciones):
+#   docker compose -f infra/docker-compose.yml --env-file .env.example up -d postgres interactions-mock
+# Uso completo (incluye API NestJS en contenedor):
+#   docker compose -f infra/docker-compose.yml --env-file .env.example --profile full up -d --build
 
 services:
   postgres:
@@ -8,10 +11,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-samed}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambiar_en_local}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambiar_password_local}
       POSTGRES_DB: ${POSTGRES_DB:-samed}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - samed_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -21,8 +24,43 @@ services:
       retries: 5
       start_period: 10s
 
-  # Servicio mock de OpenAPI (Prism) opcional para probar el contrato CI-605 sin levantar la API NestJS.
-  # Activar con: docker compose -f infra/docker-compose.yml --env-file .env --profile mock up -d
+  interactions-mock:
+    build:
+      context: ./interactions-mock
+    container_name: samed-interactions-mock
+    restart: unless-stopped
+    environment:
+      PORT: 4020
+      INTERACTIONS_FAIL_MODE: ${INTERACTIONS_FAIL_MODE:-ok}
+    ports:
+      - "${INTERACTIONS_PORT:-4020}:4020"
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    container_name: samed-api
+    profiles: ["full"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      interactions-mock:
+        condition: service_started
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3000}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-samed}:${POSTGRES_PASSWORD:-cambiar_password_local}@postgres:5432/${POSTGRES_DB:-samed}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-cambiar_jwt_secret_minimo_32_caracteres_en_local}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1800}
+      INTERACTIONS_SERVICE_URL: http://interactions-mock:4020
+      INTERACTIONS_TIMEOUT_MS: ${INTERACTIONS_TIMEOUT_MS:-3000}
+      ALERT_UPCOMING_MINUTES: ${ALERT_UPCOMING_MINUTES:-15}
+      ALERT_DELAYED_MINUTES: ${ALERT_DELAYED_MINUTES:-30}
+    ports:
+      - "${PORT:-3000}:3000"
+
   openapi-mock:
     image: stoplight/prism:5
     container_name: samed-openapi-mock
@@ -32,20 +70,6 @@ services:
       - "${MOCK_PORT:-4010}:4010"
     volumes:
       - ../packages/shared/openapi.yaml:/spec/openapi.yaml:ro
-
-  # Servicio opcional para la API NestJS (se habilitará al construir apps/api con Dockerfile).
-  # api:
-  #   build:
-  #     context: ../apps/api
-  #   container_name: samed-api
-  #   profiles: ["full"]
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   env_file:
-  #     - ../.env
-  #   ports:
-  #     - "${PORT:-3000}:3000"
 
 volumes:
   samed_pgdata:

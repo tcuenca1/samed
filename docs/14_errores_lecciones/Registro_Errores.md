@@ -17,3 +17,7 @@ ID: CI-811 路 Versi贸n: v1 路 Fecha: 2026-12-15 路 Due帽o: Terry 路 Estado: En r
 |---|---|---|---|---|---|
 | 2026-12-15 | `d0c232c` | `docs/arquitectura-datos` (PR #8) | `German Ordo帽ez <ordonezgerman1450@gmail.com>` (`@German1450`) | Terry Cuenca (`@tcuenca1`) | Subido por Terry a pedido de Germ谩n para cierre de `lb-req-1.0` |
 | 2026-12-15 | `c761a18` | `docs/seguridad-rnf` (PR #6) | `TheBat849 <merchanrafa3l@gmail.com>` (`@TheBat849`) | Terry Cuenca (`@tcuenca1`) | Subido por Terry a pedido de Neyls para cierre de `lb-req-1.0` |
+| 2026-12-15 | `54a2815` | `docs/seguridad-matrices` | `TheBat849 <merchanrafa3l@gmail.com>` (`@TheBat849`) | Terry Cuenca (`@tcuenca1`) | Subido por Terry a pedido de Neyls (matrices de seguridad CI-203/CI-204) |
+| 2026-12-15 | `d7d5fb5` | `docs/confiabilidad-escenarios` | `German Ordo馿z <ordonezgerman1450@gmail.com>` (`@German1450`) | Terry Cuenca (`@tcuenca1`) | Subido por Terry a pedido de Germ醤 (escenarios y plan de fallos CI-301) |
+| 2026-12-15 | `1492136` | `docs/modelo-alloy-verificacion` | `TheBat849 <merchanrafa3l@gmail.com>` (`@TheBat849`) | Terry Cuenca (`@tcuenca1`) | Subido por Terry a pedido de Neyls (modelo Alloy 6 y expediente CI-501/CI-502) |
+| 2026-12-15 | `5249ef5` | `docs/cleanroom-incrementos` | `German Ordo馿z <ordonezgerman1450@gmail.com>` (`@German1450`) | Terry Cuenca (`@tcuenca1`) | Subido por Terry a pedido de Germ醤 (plan de incrementos Cleanroom CI-401) |

@@ -9,7 +9,7 @@ Fuentes: `docs/00_proyecto/Enunciado.md` §14, `docs/01_sistema/Ficha_SAMed_v1.m
 
 | ID | Regla | Precisión propuesta |
 |---|---|---|
-| RN-001 | Solo se administra una prescripción en estado Validada. | La dosis, además, debe estar Dispensada (ver Procesos_v1 §0). |
+| RN-001 | Solo se administra una prescripción en estado Validada. | La dosis, además, debe estar Dispensada (ver Procesos_v1 §0). Única excepción: emergencia acotada de `RF-034` (§2.2). |
 | RN-002 | No se administra si el paciente tiene alergia registrada al principio activo. | Coincidencia exacta de principio activo; la reactividad cruzada queda fuera de v1. |
 | RN-003 | No se supera la dosis máxima diaria. | Suma por paciente y principio activo, de todas sus prescripciones, en las últimas 24 h. Los máximos salen del catálogo sintético. |
 | RN-004 | Una dosis programada no se administra dos veces. | También ante solicitudes simultáneas o reintentos. |
@@ -60,11 +60,50 @@ Nacen de `Matriz_Seguridad_v1.md` (`CTL-xxx`, `RSK-xxx`) y de `Plan_Inyeccion_Fa
 | RF-031 | cerrar automáticamente la sesión de la app móvil tras 5 min sin interacción (propuesto) | PN-05, PN-06 | — | crítico | RF-01 | `CTL-010` / `RSK-010` | Tras 5 min sin interacción la app pide iniciar sesión y una petición con el token anterior responde 401 |
 | RF-032 | impedir que quien emitió una prescripción la valide | PN-03 | RN-001 | crítico | RF-02 | `CTL-005` / `RSK-005` | Si el usuario que valida es el mismo que emitió la prescripción, el servidor responde 403, la prescripción sigue Prescrita y el intento queda auditado |
 | RF-033 | permitir al Farmacéutico modificar el catálogo de medicamentos y sus dosis máximas diarias, guardando en auditoría el valor anterior y el nuevo | PN-03, PN-04 | RN-003 | alto | RF-04, RF-10 | `CTL-012` / `RSK-012` | Un cambio de dosis máxima hecho por el Farmacéutico genera un evento con usuario, valor anterior y valor nuevo; el mismo cambio hecho por otro rol responde 403 y no altera el valor |
+| RF-034 | permitir, solo en emergencia, que Enfermería administre una dosis de una prescripción Prescrita (sin validación farmacéutica previa ni dispensación estándar) cuando se cumplan **todas** las condiciones de la §2.2, y avisar a Farmacia para su validación retrospectiva | PN-05 | RN-001 (acotada, §2.2), RN-002 a RN-006 | crítico | RF-06 | `INC-001` (`ESP-001v2`, `ESP-007`) | Con `emergencyOverride = true`, motivo de al menos 10 caracteres, prescripción Prescrita y medicamento del kit de emergencia, se registra la administración y se crea la alerta a Farmacia; si falta cualquiera de las condiciones, o falla alergia, dosis máxima, duplicidad, QR o auditoría, se rechaza y la dosis queda sin administrar (casos de la §2.2) |
 | RF-035 | registrar en auditoría cada rechazo 403 y cada bloqueo de inicio de sesión | Transversal | — | crítico | RF-10 | `CTL-006`, `CTL-009` / `RSK-006`, `RSK-009` | Cada 403 y cada bloqueo genera un registro con usuario (o identificador del intento), acción, entidad, resultado y fecha UTC |
 | RF-036 | expirar la sesión a los 30 min como máximo (propuesto) y exigir nueva autenticación | Transversal | — | crítico | RF-01 | `CTL-010` / `RSK-010` | Un token con más de 30 min recibe 401 en cualquier operación protegida |
 | RF-037 | exponer un servicio de estado (`GET /health`) que indique si la API y la base de datos responden | Transversal | — | alto | RNF-04, RNF-05 | Sin `CTL` (`RSK-100`, `RSK-101`) | Con API y base de datos activas responde 200; con la base de datos detenida responde 503; el cuerpo no incluye datos clínicos, trazas ni secretos |
 
-`RF-034` está reservado y no se usa: ver §7.3.
+### 2.2 Administración de emergencia (`RF-034`, `INC-001`)
+
+`RF-034` nace del incidente `INC-001` (requisito nuevo que choca con `RN-001`). El requisito se formula **acotado**: no deja de verificar al paciente, la alergia, la dosis máxima, la duplicidad ni la auditoría; solo permite que la administración ocurra antes de la validación farmacéutica y de la dispensación estándar. Su sustento formal está en `docs/05_especificacion/Especificacion_Formal_v2.md` (`ESP-001v2`/`INV-001v2` y `ESP-007`/`INV-007`) y su análisis en `docs/09_cambios/INC-001/Informe_INC-001_v1.md`. Los valores marcados "propuesto" esperan la decisión del CCB.
+
+**Condiciones. Solo se permite si se cumplen todas** (si falla una, la solicitud se rechaza, se audita y la dosis no se administra):
+
+| | Condición | Observación |
+|---|---|---|
+| a | Quien administra es Enfermería, autenticada y con sesión vigente | Igual que `RF-014`; autorización en el servidor (`RF-003`) |
+| b | La solicitud trae `emergencyOverride = true` de forma explícita | Si falta o es `false`, rige `RN-001` sin cambios |
+| c | La solicitud trae un motivo clínico de emergencia de al menos 10 caracteres | Se cuentan sin los espacios de los extremos (propuesto) |
+| d | La prescripción está en estado Prescrita | Nunca Borrador, Rechazada, Suspendida ni Cancelada. Validada y Completada siguen el flujo estándar |
+| e | El medicamento pertenece al kit de emergencia | Lista del kit: **Sin dato** (la aporta Juan con Germán; hoy el catálogo no tiene ese atributo) |
+| f | Se escanea el QR exacto del paciente | `RN-005`, sin excepción |
+| g | El paciente no tiene alergia al principio activo | `RN-002`, sin excepción |
+| h | No se supera la dosis máxima de 24 h, contando también las administraciones de emergencia | `RN-003`, sin excepción |
+| i | La dosis no está ya administrada | `RN-004`, sin excepción |
+| j | La administración, su auditoría y la alerta a Farmacia se guardan en una sola transacción | `RN-006` ampliada: si no se puede guardar la alerta o la auditoría, no se administra |
+
+**Después de administrar:**
+- Se crea una alerta obligatoria a Farmacia para que un Farmacéutico haga la **validación retrospectiva en un máximo de 30 min** (propuesto, `ACT-005`). Si el plazo vence sin revisión, el sistema lo señala (mecanismo: **Sin dato**, Germán).
+- El Farmacéutico que revisa no puede ser quien emitió la prescripción (`RF-032`).
+- La administración ya registrada no se modifica ni se borra: la revisión solo la confirma u objeta, y deja auditoría.
+
+**Casos de aceptación de `RF-034`:**
+
+| Caso | Dado / Cuando | Entonces |
+|---|---|---|
+| E-1 | Todas las condiciones de la tabla se cumplen | Se registra la administración, se audita como emergencia y se crea la alerta a Farmacia con plazo de 30 min |
+| E-2 | `emergencyOverride` ausente o `false`, prescripción Prescrita | Se rechaza (`RN-001`) con el estado encontrado y se audita |
+| E-3 | `emergencyOverride = true` y motivo de menos de 10 caracteres | Se rechaza y se audita |
+| E-4 | `emergencyOverride = true` y prescripción Borrador, Rechazada, Suspendida o Cancelada | Se rechaza y se audita |
+| E-5 | `emergencyOverride = true` y medicamento fuera del kit | Se rechaza y se audita |
+| E-6 | Se cumplen b a e, pero hay alergia, dosis máxima superada, dosis ya administrada o QR distinto | Se rechaza por esa regla y se audita |
+| E-7 | Se cumplen todas las condiciones, pero falla guardar la auditoría o la alerta | No queda administración ni dosis de emergencia; se informa el error |
+| E-8 | El Farmacéutico que revisa es quien emitió la prescripción | La revisión responde 403 y queda auditada |
+
+Los casos de prueba (`TC-`) de `RF-034` aún no existen: **Sin dato** (Juan los propone en su rango `TC-001..099`).
+
 
 ## 3. Requisitos no funcionales (rango 001–099)
 
@@ -134,7 +173,7 @@ Los detalles de seguridad (`RNF-101` a `RNF-112`, Neyls, en `RNF_Seguridad_v1.md
 | RF-03 | RF-004, RF-005 |
 | RF-04 | RF-006 a RF-009, RF-011 a RF-016, RF-033 |
 | RF-05 | RF-007, RF-009, RF-010, RF-013, RF-016 |
-| RF-06 | RF-014 |
+| RF-06 | RF-014, RF-034 |
 | RF-07 | RF-017 |
 | RF-08 | RF-018 |
 | RF-09 | RF-019, RF-020, RF-029 |
@@ -161,7 +200,7 @@ Los detalles de seguridad (`RNF-101` a `RNF-112`, Neyls, en `RNF_Seguridad_v1.md
 
 - Sin dato: máximos diarios del catálogo sintético (Juan con Germán). Los umbrales de disponibilidad, rendimiento y versión de Android ya están enlazados en `RNF-004`, `RNF-005`, `RNF-006` y `RNF-010`; ningún valor ha sido medido todavía.
 - Por confirmar: lo que sigue marcado "propuesto" (5 intentos en 15 min, bloqueo de 15 min, cierre a los 5 min, sesión de 30 min, `RNF-007`, `RNF-008`, `RNF-009` y las precisiones de la §1).
-- El acceso de emergencia (Ficha §7) queda fuera de esta línea base: es el candidato a requisito contradictorio frente a RN-001.
+- El acceso de emergencia (Ficha §7) dejó de estar fuera de la línea base: se define como `RF-034` (§2.2) a raíz de `INC-001`. Pendiente la decisión del CCB (`ACT-005`) y la lista del kit de emergencia (Sin dato).
 
 ## 7. Retroalimentación de controles
 
@@ -198,5 +237,5 @@ Los detalles de seguridad (`RNF-101` a `RNF-112`, Neyls, en `RNF_Seguridad_v1.md
 
 ### 7.3 Lo que no se convirtió en requisito
 
-- `RF-034` queda reservado para la pre-verificación en PN-05 que propone `Matriz_Seguridad_v1.md` §5 (`RES-001`). No se redacta porque cambia el flujo del proceso crítico y necesita una decisión del equipo (RFC si se acepta). El ID no se reutiliza.
+- `RF-034` estuvo reservado para la pre-verificación en PN-05 que propone `Matriz_Seguridad_v1.md` §5 (`RES-001`). Por `INC-001` se le asigna ahora la administración de emergencia acotada (§2.2). **Choque de IDs:** `Matriz_Seguridad_v1.md` (`RES-001`, §5) todavía cita `RF-034` como pre-verificación. La pre-verificación sigue sin redactar y sin ID; si el equipo la acepta, necesita un ID nuevo (el siguiente libre es `RF-038`, a asignar por Terry) y una decisión del CCB (RFC si cambia el flujo). Quien lea `RF-034` en `Matriz_Seguridad_v1.md` debe leer esta sección.
 - Numeración frente a la propuesta de `Matriz_Seguridad_v1.md` §5: `RF-030`, `RF-032` y `RF-033` coinciden con lo propuesto. El cierre automático y la expiración de sesión, que allí van juntos en `RF-031`, se separaron en `RF-031` y `RF-036` (un comportamiento por requisito). Quien cite `RF-034` en esa matriz (`RES-001`) debe leer esta sección.

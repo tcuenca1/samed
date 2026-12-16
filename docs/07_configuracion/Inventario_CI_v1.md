@@ -17,13 +17,13 @@ Cómo leer la columna Versión: `vN` para documentos con versión en el nombre; 
 | CI-106 | Manual de instalación/ejecución y guía de uso | Documentación | `docs/01_sistema/` (ruta por definir) | Germán | — | Planificado | v1.0.0 | CI-607 |
 | CI-201 | RNF de seguridad (RNF-101+) | Requisito | `docs/02_seguridad/RNF_Seguridad_v1.md` | Neyls | lb-req-1.0 | Aprobado | lb-req-1.0 | CI-102, CI-202 |
 | CI-202 | Activos preliminares (AS) | Seguridad | `docs/02_seguridad/Activos_v0.md` | Neyls | lb-req-1.0 | Aprobado | lb-req-1.0 | CI-101 |
-| CI-203 | Matriz activo → amenaza → vulnerabilidad → riesgo → control → evidencia | Seguridad | `docs/02_seguridad/Matriz_Seguridad_v1.md` | Neyls | v1 | En revisión | lb-esp-1.0 | CI-201, CI-202, CI-104 |
+| CI-203 | Matriz activo → amenaza → vulnerabilidad → riesgo → control → evidencia | Seguridad | `docs/02_seguridad/Matriz_Seguridad_v1.md` | Neyls | lb-esp-1.0 | Aprobado | lb-esp-1.0 | CI-201, CI-202, CI-104 |
 | CI-204 | Matriz etapa del ciclo → riesgo → práctica → evidencia | Seguridad | `docs/02_seguridad/Matriz_Etapa_Riesgo_v1.md` | Neyls | v1 | En revisión | v1.0.0 | CI-203 |
 | CI-301 | Escenarios de fallo y plan de inyección de fallos (FAL, RNF-201+) | Confiabilidad | `docs/03_confiabilidad/Escenarios_Fallo_v1.md`, `Plan_Inyeccion_Fallos_v1.md` | Germán | v1 | En revisión | v1.0.0 | CI-104 |
-| CI-401 | Expediente Cleanroom del módulo de administración de dosis | Especificación/Modelo | `docs/04_cleanroom/Plan_Incrementos_v1.md`, `Plan_Certificacion_v1.md`, `Expediente_Cleanroom_v1.md` | Juan / Germán / Terry | v1 | En revisión | lb-esp-1.0 | CI-103, CI-402 |
-| CI-402 | Especificaciones formales (ESP, INV) | Especificación/Modelo | `docs/05_especificacion/Especificacion_Formal_v1.md` | Juan | — | Planificado | lb-esp-1.0 | CI-102 |
-| CI-501 | Modelo formal Alloy | Especificación/Modelo | `docs/06_modelo_verificacion/samed_admin_dosis.als` | Neyls | v1 | En revisión | lb-esp-1.0 | CI-402 |
-| CI-502 | Expediente de verificación del modelo (PRO) | Especificación/Modelo | `docs/06_modelo_verificacion/Expediente_Verificacion_v1.md` | Neyls | v1 | En revisión | lb-esp-1.0 | CI-501 |
+| CI-401 | Expediente Cleanroom del módulo de administración de dosis | Especificación/Modelo | `docs/04_cleanroom/Plan_Incrementos_v1.md`, `Plan_Certificacion_v1.md`, `Expediente_Cleanroom_v1.md` | Juan / Germán / Terry | lb-esp-1.0 | Aprobado | lb-esp-1.0 | CI-103, CI-402 |
+| CI-402 | Especificaciones formales (ESP, INV) | Especificación/Modelo | `docs/05_especificacion/Especificacion_Formal_v1.md` | Juan | lb-esp-1.0 | Aprobado | lb-esp-1.0 | CI-102 |
+| CI-501 | Modelo formal Alloy | Especificación/Modelo | `docs/06_modelo_verificacion/samed_admin_dosis.als` | Neyls | lb-esp-1.0 | Aprobado | lb-esp-1.0 | CI-402 |
+| CI-502 | Expediente de verificación del modelo (PRO) | Especificación/Modelo | `docs/06_modelo_verificacion/Expediente_Verificacion_v1.md` | Neyls | lb-esp-1.0 | Aprobado | lb-esp-1.0 | CI-501 |
 | CI-601 | API (NestJS) | Código | `apps/api/` | Germán | — | Planificado | v1.0.0 | CI-605, CI-606 |
 | CI-602 | Aplicación web (React + Vite) | Código | `apps/web/` | Juan | — | Planificado | v1.0.0 | CI-605, CI-604 |
 | CI-603 | Aplicación móvil (React Native + Expo, Android) | Código | `apps/mobile/` | Neyls | c761a18 | En trabajo | v1.0.0 | CI-605, CI-604 |

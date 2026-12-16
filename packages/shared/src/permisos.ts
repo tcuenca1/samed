@@ -62,11 +62,18 @@ export const PERMISOS_POR_ROL: Record<Role, readonly PermisoAccion[]> = {
     'doses:omit',
     'alerts:read',
   ],
-  [Role.AUDITOR]: ['audit:read', 'reports:read'],
+  [Role.AUDITOR]: ['audit:read', 'reports:read', 'prescriptions:read'],
 };
 
 export function tienePermiso(rol: Role, accion: PermisoAccion): boolean {
   return PERMISOS_POR_ROL[rol]?.includes(accion) ?? false;
+}
+
+/**
+ * Devuelve copia inmutable de los permisos asignados a un rol (RF-003, RF-017).
+ */
+export function listarPermisos(rol: Role): readonly PermisoAccion[] {
+  return [...(PERMISOS_POR_ROL[rol] ?? [])];
 }
 
 /**

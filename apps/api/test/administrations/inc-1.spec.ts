@@ -29,17 +29,20 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
   it('TC-110: flujo feliz base (CA-00) persiste administracion y AuditLog', async () => {
     const repo = {
       findDoseContext: jest.fn(async () => makeDose()),
-      persistBaseAdministration: jest.fn(async () => ({
-        id: 'adm-1',
-        scheduledDoseId: 'dose-1',
-        patientId: 'pat-1',
-        administeredById: 'enf-1',
-        auditLogId: 'aud-1',
-        scannedQrCode: 'SAMED-PAT-0001',
-        doseMg: new Prisma.Decimal(500),
-        administeredAt: new Date('2026-12-15T12:00:00Z'),
-        notes: null,
-      })),
+      persistValidatedAdministration: jest.fn(async ({ validateClinicalInTx }) => {
+        validateClinicalInTx({}, [], new Prisma.Decimal(0));
+        return {
+          id: 'adm-1',
+          scheduledDoseId: 'dose-1',
+          patientId: 'pat-1',
+          administeredById: 'enf-1',
+          auditLogId: 'aud-1',
+          scannedQrCode: 'SAMED-PAT-0001',
+          doseMg: new Prisma.Decimal(500),
+          administeredAt: new Date('2026-12-15T12:00:00Z'),
+          notes: null,
+        };
+      }),
       auditBlockedAttempt: jest.fn(async () => undefined),
     };
 
@@ -52,7 +55,7 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
 
     expect(result.id).toBe('adm-1');
     expect(result.auditLogId).toBe('aud-1');
-    expect(repo.persistBaseAdministration).toHaveBeenCalledTimes(1);
+    expect(repo.persistValidatedAdministration).toHaveBeenCalledTimes(1);
     expect(repo.auditBlockedAttempt).not.toHaveBeenCalled();
   });
 
@@ -81,14 +84,14 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
             },
           }),
         ),
-        persistBaseAdministration: jest.fn(),
+        persistValidatedAdministration: jest.fn(),
         auditBlockedAttempt: jest.fn(async () => undefined),
       };
       const service = new CleanroomAdministerService(repo as never);
       await expect(
         service.administerDose('dose-1', { scannedQrCode: 'SAMED-PAT-0001' }, 'enf-1'),
       ).rejects.toThrow(ConflictException);
-      expect(repo.persistBaseAdministration).not.toHaveBeenCalled();
+      expect(repo.persistValidatedAdministration).not.toHaveBeenCalled();
       expect(repo.auditBlockedAttempt).toHaveBeenCalledTimes(1);
     }
 
@@ -101,14 +104,14 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
     for (const dStatus of invalidDoseStates) {
       const repo = {
         findDoseContext: jest.fn(async () => makeDose({ status: dStatus, batchId: null })),
-        persistBaseAdministration: jest.fn(),
+        persistValidatedAdministration: jest.fn(),
         auditBlockedAttempt: jest.fn(async () => undefined),
       };
       const service = new CleanroomAdministerService(repo as never);
       await expect(
         service.administerDose('dose-1', { scannedQrCode: 'SAMED-PAT-0001' }, 'enf-1'),
       ).rejects.toThrow(ConflictException);
-      expect(repo.persistBaseAdministration).not.toHaveBeenCalled();
+      expect(repo.persistValidatedAdministration).not.toHaveBeenCalled();
       expect(repo.auditBlockedAttempt).toHaveBeenCalledTimes(1);
     }
   });
@@ -116,7 +119,7 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
   it('TC-112: rechaza INV-005 (CA-05) ante QR distinto sin filtrar el QR esperado', async () => {
     const repo = {
       findDoseContext: jest.fn(async () => makeDose()),
-      persistBaseAdministration: jest.fn(),
+      persistValidatedAdministration: jest.fn(),
       auditBlockedAttempt: jest.fn(async () => undefined),
     };
     const service = new CleanroomAdministerService(repo as never);
@@ -126,10 +129,9 @@ describe('Cleanroom INC-CR-1 (TC-110, TC-111, TC-112)', () => {
       fail('Debio rechazar QR distinto');
     } catch (err: unknown) {
       expect(err).toBeInstanceOf(UnprocessableEntityException);
-      const msg = (err as UnprocessableEntityException).message;
-      expect(msg).not.toContain('SAMED-PAT-0001');
+      expect((err as UnprocessableEntityException).message).not.toContain('SAMED-PAT-0001');
     }
-    expect(repo.persistBaseAdministration).not.toHaveBeenCalled();
+    expect(repo.persistValidatedAdministration).not.toHaveBeenCalled();
     expect(repo.auditBlockedAttempt).toHaveBeenCalledTimes(1);
   });
 });

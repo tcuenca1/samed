@@ -15,7 +15,7 @@ export type AdministerOutcome =
  */
 export async function submitAdminister(
   doseId: string,
-  raw: { scannedQrCode: string; notes: string },
+  raw: { scannedQrCode: string; notes: string; emergency?: boolean; emergencyReason?: string },
   call: (id: string, b: AdministerDoseRequest) => Promise<DoseAdministration> = api.administerDose,
 ): Promise<AdministerOutcome> {
   const p = prepareAdminister(raw);

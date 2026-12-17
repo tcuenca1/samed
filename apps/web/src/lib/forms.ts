@@ -40,8 +40,17 @@ function run<S extends ZodTypeAny>(schema: S, input: unknown): Prepared<z.output
 }
 
 export const prepareLogin = (r: { username: string; password: string }) => run(LoginRequestSchema, r);
-export const prepareAdminister = (r: { scannedQrCode: string; notes: string }) =>
-  run(AdministerDoseRequestSchema, { scannedQrCode: r.scannedQrCode, notes: opt(r.notes) });
+/**
+ * Administración con QR (RF-014). Con `emergency = true` aplica el flujo acotado de RF-034: envía
+ * `emergencyOverride: true` y `emergencyReason` (mínimo 10 caracteres). Sin emergencia no se envían
+ * esos campos, así que el servidor aplica RN-001 sin cambios (caso E-2).
+ */
+export const prepareAdminister = (r: { scannedQrCode: string; notes: string; emergency?: boolean; emergencyReason?: string }) =>
+  run(AdministerDoseRequestSchema, {
+    scannedQrCode: r.scannedQrCode,
+    notes: opt(r.notes),
+    ...(r.emergency ? { emergencyOverride: true, emergencyReason: opt(r.emergencyReason) } : {}),
+  });
 export const prepareOmit = (r: { reason: string }) => run(OmitDoseRequestSchema, r);
 export const prepareReject = (r: { reason: string }) => run(RejectPrescriptionRequestSchema, r);
 export const prepareSuspend = (r: { reason: string }) => run(SuspendPrescriptionRequestSchema, r);

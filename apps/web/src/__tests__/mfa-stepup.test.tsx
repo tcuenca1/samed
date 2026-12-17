@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { api, ApiError, setMfaRequiredHandler, setToken } from '../lib/api';
 import { MfaStepUpModal } from '../components/MfaStepUpModal';
 
-describe('Step-up MFA transparente en App Web (RFC-001, RF-037)', () => {
+describe('Step-up MFA transparente en App Web (RFC-001, RF-038)', () => {
   const originalFetch = globalThis.fetch;
 
   beforeEach(() => {

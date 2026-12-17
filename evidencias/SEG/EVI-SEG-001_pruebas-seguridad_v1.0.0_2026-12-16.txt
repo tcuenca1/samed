@@ -1,0 +1,17 @@
+﻿node.exe : npm notice run samed-api@1.0.0 npx
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\Admin\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run samed-api@1.0.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run jest test/security/ --runInBand --no-color
+PASS test/security/security-controls.spec.ts (5.551 s)
+PASS test/security/auth-rbac.spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        7.198 s
+Ran all test suites matching /test\\security\\/i.
+

@@ -1,0 +1,170 @@
+﻿docker : Unable to find image 'grafana/k6:latest' locally
+En línea: 1 Carácter: 581
++ ... }; $k6Out = docker run --rm --add-host=host.docker.internal:host-gate ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unable to find ...latest' locally:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+latest: Pulling from grafana/k6
+4f4fb700ef54: Pulling fs layer
+b46f6d67c0bc: Pulling fs layer
+2fdc73d4d0db: Pulling fs layer
+44136fa355b3: Already exists
+4f4fb700ef54: Already exists
+4f4fb700ef54: Pull complete
+ca3bf2ad0d23: Download complete
+b46f6d67c0bc: Download complete
+b46f6d67c0bc: Pull complete
+2fdc73d4d0db: Download complete
+2fdc73d4d0db: Pull complete
+Digest: sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+Status: Downloaded newer image for grafana/k6:latest
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /scripts/k6_samed.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 20 max VUs, 1m0s max duration (incl. graceful stop):
+              * default: 20 looping VUs for 30s (gracefulStop: 30s)
+
+
+running (0m01.0s), 20/20 VUs, 45 complete and 0 interrupted iterations
+default   [   3% ] 20 VUs  00.9s/30s
+
+running (0m02.0s), 20/20 VUs, 127 complete and 0 interrupted iterations
+default   [   6% ] 20 VUs  01.9s/30s
+
+running (0m03.0s), 20/20 VUs, 211 complete and 0 interrupted iterations
+default   [  10% ] 20 VUs  02.9s/30s
+
+running (0m04.0s), 20/20 VUs, 294 complete and 0 interrupted iterations
+default   [  13% ] 20 VUs  03.9s/30s
+
+running (0m05.0s), 20/20 VUs, 392 complete and 0 interrupted iterations
+default   [  16% ] 20 VUs  04.9s/30s
+
+running (0m06.0s), 20/20 VUs, 477 complete and 0 interrupted iterations
+default   [  20% ] 20 VUs  05.9s/30s
+
+running (0m07.0s), 20/20 VUs, 562 complete and 0 interrupted iterations
+default   [  23% ] 20 VUs  06.9s/30s
+
+running (0m08.0s), 20/20 VUs, 645 complete and 0 interrupted iterations
+default   [  26% ] 20 VUs  07.9s/30s
+
+running (0m09.0s), 20/20 VUs, 741 complete and 0 interrupted iterations
+default   [  30% ] 20 VUs  08.9s/30s
+
+running (0m10.0s), 20/20 VUs, 827 complete and 0 interrupted iterations
+default   [  33% ] 20 VUs  09.9s/30s
+
+running (0m11.0s), 20/20 VUs, 920 complete and 0 interrupted iterations
+default   [  36% ] 20 VUs  10.9s/30s
+
+running (0m12.0s), 20/20 VUs, 1013 complete and 0 interrupted iterations
+default   [  40% ] 20 VUs  11.9s/30s
+
+running (0m13.0s), 20/20 VUs, 1101 complete and 0 interrupted iterations
+default   [  43% ] 20 VUs  12.9s/30s
+
+running (0m14.0s), 20/20 VUs, 1194 complete and 0 interrupted iterations
+default   [  46% ] 20 VUs  13.9s/30s
+
+running (0m15.0s), 20/20 VUs, 1285 complete and 0 interrupted iterations
+default   [  50% ] 20 VUs  14.9s/30s
+
+running (0m16.0s), 20/20 VUs, 1376 complete and 0 interrupted iterations
+default   [  53% ] 20 VUs  15.9s/30s
+
+running (0m17.0s), 20/20 VUs, 1470 complete and 0 interrupted iterations
+default   [  56% ] 20 VUs  16.9s/30s
+
+running (0m18.0s), 20/20 VUs, 1559 complete and 0 interrupted iterations
+default   [  60% ] 20 VUs  17.9s/30s
+
+running (0m19.0s), 20/20 VUs, 1651 complete and 0 interrupted iterations
+default   [  63% ] 20 VUs  18.9s/30s
+
+running (0m20.0s), 20/20 VUs, 1739 complete and 0 interrupted iterations
+default   [  66% ] 20 VUs  19.9s/30s
+
+running (0m21.0s), 20/20 VUs, 1823 complete and 0 interrupted iterations
+default   [  70% ] 20 VUs  20.9s/30s
+
+running (0m22.0s), 20/20 VUs, 1907 complete and 0 interrupted iterations
+default   [  73% ] 20 VUs  21.9s/30s
+
+running (0m23.0s), 20/20 VUs, 1990 complete and 0 interrupted iterations
+default   [  76% ] 20 VUs  22.9s/30s
+
+running (0m24.0s), 20/20 VUs, 2086 complete and 0 interrupted iterations
+default   [  80% ] 20 VUs  23.9s/30s
+
+running (0m25.0s), 20/20 VUs, 2168 complete and 0 interrupted iterations
+default   [  83% ] 20 VUs  24.9s/30s
+
+running (0m26.0s), 20/20 VUs, 2248 complete and 0 interrupted iterations
+default   [  86% ] 20 VUs  25.9s/30s
+
+running (0m27.0s), 20/20 VUs, 2336 complete and 0 interrupted iterations
+default   [  90% ] 20 VUs  26.9s/30s
+
+running (0m28.0s), 20/20 VUs, 2417 complete and 0 interrupted iterations
+default   [  93% ] 20 VUs  27.9s/30s
+
+running (0m29.0s), 20/20 VUs, 2502 complete and 0 interrupted iterations
+default   [  96% ] 20 VUs  28.9s/30s
+
+running (0m30.0s), 20/20 VUs, 2587 complete and 0 interrupted iterations
+default   [ 100% ] 20 VUs  29.9s/30s
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✓ 'p(95)<=500' p(95)=23.62ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 7879    259.627712/s
+    checks_succeeded...: 100.00% 7879 out of 7879
+    checks_failed......: 0.00%   0 out of 7879
+
+    ✓ login 200
+    ✓ health 200
+    ✓ doses/pending 200
+    ✓ alerts 200
+
+    HTTP
+    http_req_duration..............: avg=9.67ms  min=1.28ms   med=7.33ms   max=123.15ms p(90)=19.21ms  p(95)=23.62ms
+      { expected_response:true }...: avg=9.67ms  min=1.28ms   med=7.33ms   max=123.15ms p(90)=19.21ms  p(95)=23.62ms
+    http_req_failed................: 0.00%  0 out of 7879
+    http_reqs......................: 7879   259.627712/s
+
+    EXECUTION
+    iteration_duration.............: avg=229.9ms min=211.12ms med=225.74ms max=363.16ms p(90)=247.98ms p(95)=253.8ms
+    iterations.....................: 2626   86.531587/s
+    vus............................: 20     min=20        max=20
+    vus_max........................: 20     min=20        max=20
+
+    NETWORK
+    data_received..................: 6.4 MB 212 kB/s
+    data_sent......................: 2.5 MB 82 kB/s
+
+
+
+
+running (0m30.3s), 00/20 VUs, 2626 complete and 0 interrupted iterations
+default ✓ [ 100% ] 20 VUs  30s
+

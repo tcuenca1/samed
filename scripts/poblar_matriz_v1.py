@@ -38,7 +38,7 @@ def resolve_row_mapping(req_id: str, existing_rsk: str, existing_ctl: str) -> di
         pro = {"RN-001": "PRO-001v2", "RN-002": "PRO-002", "RN-003": "PRO-003", "RN-004": "PRO-004", "RN-005": "PRO-005", "RN-006": "PRO-005", "RF-014": "PRO-001v2..008"}[r]
         esp = f"ESP-{num} / INV-{num}"
         mod = f"{pro} (Alloy v3 UNSAT)"
-        tc = "TC-021..TC-030, TC-209, TC-301..TC-312"
+        tc = "TC-301..TC-312, TC-209 (servidor/Cleanroom); TC-021..TC-030 (complemento Web)"
         ci_ver = "CI-402(v3), CI-501(v3), CI-601/602/603 (v1.1.0)"
         met = "MET-009, MET-010, MET-011, MET-012"
         evi = "EVI-MOD-001, EVI-MOD-002, EVI-MOD-003, EVI-PRU-301, EVI-PRU-002"
@@ -110,12 +110,26 @@ def resolve_row_mapping(req_id: str, existing_rsk: str, existing_ctl: str) -> di
         met = "MET-010, MET-011, MET-012"
         evi = "EVI-SEG-001, EVI-SEG-002, EVI-PRU-002"
         obs = "Controles de seguridad verificados en v1.0.0 y regresion v1.1.0 (0 riesgos altos abiertos)"
-    elif r in {"RNF-007", "RNF-008", "RNF-009"}:
+    elif r == "RNF-007":
+        tc = "TC-001..TC-030 (Vitest + validacion de formularios)"
+        ci_ver = "CI-602 (v1.1.0)"
+        met = "MET-010, MET-012"
+        evi = "EVI-PRU-001, EVI-PRU-002"
+        veredicto = "Demostrado con observación"
+        obs = "Formularios y flujos verificados en Vitest (37/37), pero falta prueba de usabilidad con 5 participantes reales (<= 2 min) segun Revision_Filas_Juan_H8.md"
+    elif r == "RNF-008":
+        tc = "TC-001..TC-030 (Vitest + Chrome headless)"
+        ci_ver = "CI-602 (v1.1.0)"
+        met = "MET-010, MET-012"
+        evi = "EVI-PRU-001, EVI-PRU-002"
+        veredicto = "Demostrado con observación"
+        obs = "Verificado en Chrome headless (1366x768 y 360x800); falta verificacion en Firefox segun Revision_Filas_Juan_H8.md"
+    elif r == "RNF-009":
         tc = "TC-001..TC-030 (Vitest + responsive 1366x768 / 360x800)"
         ci_ver = "CI-602 (v1.1.0)"
         met = "MET-010, MET-012"
         evi = "EVI-PRU-001, EVI-PRU-002"
-        obs = "37/37 pruebas Web en verde + build OK + compatibilidad responsive verificada"
+        obs = "37/37 pruebas Web en verde + build OK + compatibilidad responsive 1366x768 y 360x800 sin desborde"
     elif r in {"RNF-011", "RNF-012", "RNF-014", "RNF-016"}:
         tc = "validar_expediente.py, CI 5/5 jobs"
         ci_ver = "CI-801..CI-818, CI-901..CI-905 (v1.1.0)"
@@ -124,11 +138,11 @@ def resolve_row_mapping(req_id: str, existing_rsk: str, existing_ctl: str) -> di
         obs = "Trazabilidad, lineas base lb-req-1.0..v1.1.0 y auditoria automatica en verde"
     else:
         # Resto de RF funcionales (pacientes, prescripciones, farmacia, alertas, auditoria, reportes)
-        tc = "TC-001..TC-030, core.spec.ts, inc-1..3.spec.ts"
+        tc = "core.spec.ts, inc-1..3.spec.ts (servidor); TC-001..TC-030 (complemento Web)"
         ci_ver = "CI-601, CI-602, CI-605 (v1.1.0)"
         met = "MET-010, MET-012"
         evi = "EVI-PRU-001, EVI-PRU-002"
-        obs = "Verificado en pruebas de integracion API (40/40) y Web (37/37) v1.1.0"
+        obs = "Verificado en integracion servidor API (40/40) y complemento Web Vitest (37/37) v1.1.0"
 
     return {
         "rsk": rsk,
@@ -205,7 +219,11 @@ def main() -> None:
         ws_m.cell(r, 14, m["veredicto"])
         ws_m.cell(r, 15, m["obs"])
 
-    # 3. Actualizar hojas auxiliares clave (RSK, CTL, ESP-INV, PRO, RFC, INC, EVI, MET)
+    # 3. Actualizar hojas auxiliares clave (RF, RSK, CTL, ESP-INV, PRO, TC, EJ, RFC, INC, EVI)
+    upsert_sheet_rows(wb["RF"], 1, [
+        ["RF-034", "Administracion de emergencia acotada en paro/codigo rojo sin validacion previa (INC-001)", "docs/01_sistema/Requisitos_v1.md", "Juan", "Aprobado", "lb-esp-1.1", "Resuelto con disyuncion controlada STD/EMER"],
+        ["RF-038", "Autenticacion multifactor (TOTP RFC 6238 step-up 15 min + backup codes) en las 5 operaciones criticas (RFC-001)", "docs/01_sistema/Requisitos_v1.md", "Juan + Neyls", "Aprobado", "v1.1.0", "Corregido desde cita preliminar RF-037 (ERR-008)"],
+    ])
     upsert_sheet_rows(wb["RSK"], 1, [
         ["RSK-016", "Ejecucion de operacion critica con sesion JWT desatendida/robada sin MFA", "docs/02_seguridad/Matriz_Seguridad_v2.md", "Neyls", "Mitigado", "v1.1.0", "Nivel 20 (Critica) -> CTL-016"],
         ["RSK-017", "Tension MFA vs disponibilidad junto a la cama / sesiones previas / perdida TOTP", "docs/02_seguridad/Matriz_Seguridad_v2.md", "Neyls", "Mitigado", "v1.1.0", "Nivel 16 (Alta) -> CTL-017"],
@@ -217,10 +235,28 @@ def main() -> None:
         ["CTL-018", "Bloqueo MFA 15 min tras 5 fallos (429), invalidacion atomica backup code y auditoria", "apps/api/src/auth/mfa.service.ts", "Neyls", "Verificado", "v1.1.0", "EVI-SEG-002"],
     ])
     upsert_sheet_rows(wb["ESP-INV"], 1, [
+        ["ESP-001", "Estado valido estandar (reemplazada por ESP-001v2 en lb-esp-1.1)", "docs/05_especificacion/Especificacion_Formal_v1.md", "Juan", "Reemplazado", "lb-esp-1.0", "Evolucionada a ESP-001v2 por INC-001"],
+        ["INV-001", "Invariante estado valido estandar (reemplazada por INV-001v2 en lb-esp-1.1)", "docs/05_especificacion/Especificacion_Formal_v1.md", "Juan", "Reemplazado", "lb-esp-1.0", "Evolucionada a INV-001v2 por INC-001"],
+        ["ESP-001v2", "Disyuncion controlada STD o EMER acotado (RN-001 + RF-034)", "docs/05_especificacion/Especificacion_Formal_v2.md", "Juan", "Aprobado", "lb-esp-1.1", "INC-001"],
+        ["INV-001v2", "Invariante de disyuncion controlada STD/EMER sin contradiccion", "docs/05_especificacion/Especificacion_Formal_v2.md", "Juan", "Verificado", "lb-esp-1.1", "PRO-001v2 UNSAT"],
         ["ESP-007", "Auditoria de emergencia y alerta retrospectiva a Farmacia <= 30 min (RF-034)", "docs/05_especificacion/Especificacion_Formal_v2.md", "Juan", "Aprobado", "lb-esp-1.1", "INC-001"],
         ["INV-007", "Toda administracion de emergencia genera alerta obligatoria a Farmacia", "docs/05_especificacion/Especificacion_Formal_v2.md", "Juan", "Verificado", "lb-esp-1.1", "PRO-007 UNSAT"],
-        ["ESP-008", "Autenticacion multifactor obligatoria en las 5 operaciones criticas (RFC-001)", "docs/05_especificacion/Especificacion_Formal_v3.md", "Juan", "Aprobado", "v1.1.0", "RFC-001"],
+        ["ESP-008", "Autenticacion multifactor obligatoria en las 5 operaciones criticas (RFC-001, RF-038)", "docs/05_especificacion/Especificacion_Formal_v3.md", "Juan", "Aprobado", "v1.1.0", "RFC-001"],
         ["INV-008", "Toda administracion (STD o EMER) y su auditoria requieren mfaVerificado = True", "docs/05_especificacion/Especificacion_Formal_v3.md", "Juan", "Verificado", "v1.1.0", "PRO-008 UNSAT"],
+    ])
+    upsert_sheet_rows(wb["TC"], 1, [
+        ["TC-001..TC-030", "Pruebas funcionales, aceptacion (RF-034, CA-00..06), responsive y step-up MFA en Web (37/37 Vitest)", "apps/web/src/__tests__/", "Juan", "Ejecutado (PASS)", "v1.1.0", "EVI-PRU-001, EVI-PRU-002"],
+        ["TC-101..TC-108", "Pruebas de confiabilidad, inyeccion de fallos, recuperacion y degradacion segura (25/25 Jest + k6)", "apps/api/test/reliability/fault-injection.spec.ts", "German", "Ejecutado (PASS)", "v1.1.0", "EVI-CAR-001, EVI-CAR-002, EVI-PRU-002"],
+        ["TC-201..TC-214", "Pruebas de seguridad base: JWT 30 min, lockout 429, RBAC, append-only audit, movil (12/12 Jest)", "apps/api/test/security/", "Neyls", "Ejecutado (PASS)", "v1.1.0", "EVI-SEG-001, EVI-ENT-002, EVI-ENT-003"],
+        ["TC-215..TC-224", "Pruebas de seguridad MFA RFC-001: TOTP RFC 6238, sesiones previas, 5 ops criticas, backup codes, lockout (8/8 Jest)", "apps/api/test/security/mfa-rfc001.spec.ts", "Neyls", "Ejecutado (PASS)", "v1.1.0", "EVI-SEG-002, EVI-ENT-004"],
+        ["TC-301..TC-312", "Certificacion estadistica Cleanroom N=100 (70% CA-00 + 30% CA-01..06, 0 fallos criticos)", "apps/api/test/cleanroom/certification-n100.spec.ts", "Terry", "Ejecutado (PASS)", "v1.1.0", "EVI-PRU-301, EVI-PRU-002"],
+    ])
+    upsert_sheet_rows(wb["EJ"], 1, [
+        ["EJ-001", "Ejecucion Web v1.0.0 (34/34 Vitest + Chrome headless responsive)", "docs/12_pruebas/Informe_Pruebas_Funcionales_v1.0.0.md", "Juan", "PASS", "v1.0.0", "EVI-PRU-001"],
+        ["EJ-002", "Ejecucion Confiabilidad y carga k6 v1.0.0 (25/25 API + p95=23.62 ms + 20/20 health)", "docs/12_pruebas/Informe_Confiabilidad_v1.0.0.md", "German", "PASS", "v1.0.0", "EVI-CAR-001"],
+        ["EJ-003", "Ejecucion Seguridad y Movil Android API 37 v1.0.0 (12/12 + EVI-ENT-002/003)", "docs/12_pruebas/Informe_Seguridad_Movil_v1.0.0.md", "Neyls", "PASS", "v1.0.0", "EVI-SEG-001, EVI-ENT-002, EVI-ENT-003"],
+        ["EJ-004", "Certificacion estadistica Cleanroom N=100 v1.0.0 (100/100 conformes)", "evidencias/PRU/EVI-PRU-301_cleanroom-n100_v1.0.0_2026-12-16.txt", "Terry", "PASS", "v1.0.0", "EVI-PRU-301"],
+        ["EJ-005", "Regresion completa v1.1.0 (80/80 API+Web+Movil + Alloy v3 10/10 + k6 p95=29.30 ms + Android MFA)", "docs/12_pruebas/Ejecuciones_v1.1.0.md", "German + Neyls + Juan", "PASS", "v1.1.0", "EVI-PRU-002, EVI-SEG-002, EVI-CAR-002, EVI-MOD-003, EVI-ENT-004"],
     ])
     upsert_sheet_rows(wb["PRO"], 1, [
         ["PRO-007", "Emergencia con motivo, kit y alerta retrospectiva obligatoria a Farmacia", "docs/06_modelo_verificacion/samed_admin_dosis_v3.als", "Neyls", "Verificado (UNSAT)", "v1.1.0", "EVI-MOD-002, EVI-MOD-003"],

@@ -35,7 +35,9 @@ Cómo leer la columna Versión: `vN` para documentos con versión en el nombre; 
 | CI-701 | Catálogo de casos de prueba (TC) | Prueba | `docs/12_pruebas/` | Los 4 (rangos TC por persona) | — | Planificado | v1.0.0 | CI-102 |
 | CI-702 | Pruebas automatizadas (unitarias, integración, E2E, carga) | Prueba | `apps/*/test`, `apps/web/e2e` | Dueño de cada app | — | Planificado | v1.0.0 | CI-701 |
 | CI-703 | Registro de ejecuciones y resultados (EJ) | Prueba | `docs/12_pruebas/` | Quien ejecuta | — | Planificado | v1.0.0 | CI-701 |
-| CI-704 | Script de cálculo de métricas y tablero de indicadores | Código | `scripts/metricas/` | Terry | — | Planificado | v1.0.0 | CI-901 |
+| CI-704 | Script de cálculo de métricas y tablero de indicadores | Código | `scripts/metricas/` | Terry | v1.1.0 | Aprobado | v1.0.0 | CI-901 |
+| CI-708 | Informe de ejecuciones de regresión, seguridad y carga `v1.1.0` | Prueba | `docs/12_pruebas/Ejecuciones_v1.1.0.md` | Germán | v1.1.0 | Aprobado | v1.1.0 | CI-702, CI-817 |
+| CI-709 | Validador automático del expediente y generador de Matriz v1 | Código | `scripts/validar_expediente.py`, `scripts/poblar_matriz_v1.py` | Terry | v1.1.0 | Aprobado | v1.1.0 | CI-902, CI-812 |
 | CI-801 | Plan de Gestión de Configuración | Gobernanza | `docs/07_configuracion/Plan_GC_v1.md` | Terry | lb-req-1.0 | Aprobado | lb-req-1.0 | CI-803 |
 | CI-802 | Inventario de CI y líneas base (este documento) | Gobernanza | `docs/07_configuracion/Inventario_CI_v1.md` | Terry | lb-req-1.0 | Aprobado | lb-req-1.0 | CI-801 |
 | CI-803 | Convención de IDs, nombres y versiones | Gobernanza | `docs/07_configuracion/Convencion_IDs.md` | Terry | lb-req-1.0 | Aprobado | lb-req-1.0 | — |
@@ -49,12 +51,16 @@ Cómo leer la columna Versión: `vN` para documentos con versión en el nombre; 
 | CI-811 | Registro de errores y lecciones (ERR, LEC) | Gobernanza | `docs/14_errores_lecciones/Registro_Errores.md` | Terry | lb-req-1.0 | Aprobado | lb-req-1.0 | CI-803 |
 | CI-812 | Registro de evidencias (EVI) | Gobernanza | `evidencias/Registro_Evidencias.md` | Terry | lb-req-1.0 | Aprobado | lb-req-1.0 | CI-803 |
 | CI-813 | Expediente de solicitudes y decisiones de cambio (RFC) | Cambio | `docs/09_cambios/` | Terry | — | Planificado | v1.1.0 | CI-801 |
-| CI-814 | Expediente del requisito contradictorio INC-001 | Cambio | `docs/09_cambios/INC-001/` | Juan | — | Planificado | lb-esp-1.1 | CI-402, CI-501 |
-| CI-815 | Expediente RFC-001 (MFA) | Cambio | `docs/09_cambios/RFC-001/` | Terry (con Neyls) | — | Planificado | v1.1.0 | CI-813 |
-| CI-816 | Evidencias de versionamiento y conflicto controlado | Documentación | `docs/08_versionamiento/` | Terry | — | Planificado | v1.1.0 | CI-801 |
-| CI-901 | Catálogo de métricas (MET) | Métrica/Matriz | `docs/10_metricas/Catalogo_Metricas_v1.md` | Terry | v1 | En revisión | v1.0.0 | CI-102 |
-| CI-902 | Matriz maestra de trazabilidad y evidencias | Métrica/Matriz | `docs/11_matrices/Matriz_Maestra_v0.xlsx` (`docs/11_matrices/lb-req-1.0/`) | Terry | lb-req-1.0 | Aprobado | lb-req-1.0 | CI-102, CI-802, CI-901 |
-| CI-903 | Informe técnico final de certificación | Documentación | `docs/13_certificacion/` | Terry | — | Planificado | v1.1.0 | CI-902, CI-901 |
+| CI-814 | Expediente del requisito contradictorio INC-001 | Cambio | `docs/09_cambios/INC-001/Informe_INC-001_v1.md` | Juan | lb-esp-1.1 | Aprobado | lb-esp-1.1 | CI-402, CI-501 |
+| CI-815 | Expediente RFC-001 (MFA) — alias `CI-817` | Cambio | `docs/09_cambios/RFC-001/RFC-001.md` | Terry (con Neyls) | v1.1.0 | Aprobado | v1.1.0 | CI-813 |
+| CI-816 | Evidencias de versionamiento y conflicto controlado | Documentación | `docs/08_versionamiento/Conflicto_Controlado_v1.md` | Terry | v1.0.0 | Aprobado | v1.0.0 | CI-801 |
+| CI-817 | Solicitud e informe de impacto `RFC-001` (MFA) | Cambio | `docs/09_cambios/RFC-001/RFC-001.md` | Terry + Neyls | v1.1.0 | Aprobado | v1.1.0 | CI-801, CI-203 |
+| CI-818 | Demostración `git diff v1.0.0 v1.1.0 --stat` y estabilidad | Documentación | `docs/08_versionamiento/Diff_v1.0.0_v1.1.0.md` | Terry | v1.1.0 | Aprobado | v1.1.0 | CI-817 |
+| CI-901 | Catálogo de métricas (MET) | Métrica/Matriz | `docs/10_metricas/Catalogo_Metricas_v1.md` | Terry | v1 | Aprobado | v1.0.0 | CI-102 |
+| CI-902 | Matriz maestra de trazabilidad y evidencias (`v1`) | Métrica/Matriz | `docs/11_matrices/Matriz_Maestra_v1.xlsx` (`v1.0.0/`, `v1.1.0/`) | Terry | v1.1.0 | Aprobado | v1.1.0 | CI-102, CI-802, CI-901 |
+| CI-903 | Informe técnico final de certificación y conformidades H8 | Documentación | `docs/13_certificacion/Informe_Certificacion_v1.md` | Terry (con revisión de Juan, Neyls, Germán) | v1.1.0 | Aprobado | v1.1.0 | CI-902, CI-901 |
+| CI-904 | Comparación cuantitativa `v1.0.0` vs `v1.1.0` | Métrica/Matriz | `docs/10_metricas/Comparacion_v1.0.0_v1.1.0.md` | Terry | v1.1.0 | Aprobado | v1.1.0 | CI-704, CI-817 |
+| CI-905 | Perfil Cuantitativo de Calidad (E13) | Métrica/Matriz | `docs/10_metricas/Perfil_Calidad_v1.md` | Terry | v1.1.0 | Aprobado | v1.1.0 | CI-901, CI-904 |
 
 Cambios respecto de v0: se conservan los IDs ya emitidos (CI-101, CI-801 a CI-804) y se completa cada categoría; Plan de GC e inventario pasan a v1 con `git mv`. Ningún ID fue reutilizado ni retirado.
 

@@ -1,0 +1,15 @@
+{
+  "version": "v1.1.0",
+  "open_high_risks": 0,
+  "gitleaks_secrets_found": 0,
+  "security_tests_passed": 20,
+  "security_tests_total": 20,
+  "mobile_tests_passed": 3,
+  "mobile_tests_total": 3,
+  "mfa_rfc001_verified": true,
+  "evidences": [
+    "evidencias/SEG/EVI-SEG-001_pruebas-seguridad_v1.0.0_2026-12-16.txt",
+    "evidencias/SEG/EVI-SEG-002_mfa-rfc001_v1.1.0_2026-12-16.txt",
+    "evidencias/MOD/EVI-MOD-003_alloy-rfc001_v1.1.0_2026-12-16.txt"
+  ]
+}

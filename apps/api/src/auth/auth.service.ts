@@ -182,6 +182,7 @@ export class AuthService {
         fullName: user.fullName,
         role: user.role,
         isActive: user.isActive,
+        mfaEnabled: user.mfaEnabled,
         createdAt: user.createdAt.toISOString(),
       },
     };
@@ -222,6 +223,8 @@ export class AuthService {
       fullName: session.user.fullName,
       role: session.user.role,
       tokenId: payload.jti,
+      mfaEnabled: session.user.mfaEnabled,
+      mfaVerifiedAt: session.mfaVerifiedAt,
     };
   }
 
@@ -252,6 +255,7 @@ export class AuthService {
         fullName: true,
         role: true,
         isActive: true,
+        mfaEnabled: true,
         createdAt: true,
       },
     });

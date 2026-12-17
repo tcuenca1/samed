@@ -6,7 +6,7 @@ import {
   DispenseDoseRequest,
   DispenseDoseRequestSchema,
 } from '@samed/shared';
-import { RequestWithUser, Roles } from '../common/auth/auth.types';
+import { RequestWithUser, RequireMfa, Roles } from '../common/auth/auth.types';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PharmacyService } from './pharmacy.service';
 
@@ -30,6 +30,7 @@ export class PharmacyController {
   }
 
   @Roles(Role.FARMACEUTICO)
+  @RequireMfa()
   @Post('doses/:doseId/dispense')
   dispenseDose(
     @Param('doseId', new ParseUUIDPipe()) doseId: string,

@@ -10,7 +10,7 @@ import {
   ValidatePrescriptionRequest,
   ValidatePrescriptionRequestSchema,
 } from '@samed/shared';
-import { RequestWithUser, Roles } from '../common/auth/auth.types';
+import { RequestWithUser, RequireMfa, Roles } from '../common/auth/auth.types';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PrescriptionsService } from './prescriptions.service';
 
@@ -46,6 +46,7 @@ export class PrescriptionsController {
   }
 
   @Roles(Role.FARMACEUTICO)
+  @RequireMfa()
   @Post(':id/validate')
   validate(
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -66,6 +67,7 @@ export class PrescriptionsController {
   }
 
   @Roles(Role.MEDICO)
+  @RequireMfa()
   @Post(':id/suspend')
   suspend(
     @Param('id', new ParseUUIDPipe()) id: string,

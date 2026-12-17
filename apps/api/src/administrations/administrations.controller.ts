@@ -6,7 +6,7 @@ import {
   OmitDoseRequest,
   OmitDoseRequestSchema,
 } from '@samed/shared';
-import { RequestWithUser, Roles } from '../common/auth/auth.types';
+import { RequestWithUser, RequireMfa, Roles } from '../common/auth/auth.types';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { CleanroomAdministerService } from './cleanroom/cleanroom-administer.service';
 import { DosesAuxService } from './doses-aux.service';
@@ -25,6 +25,7 @@ export class AdministrationsController {
   }
 
   @Roles(Role.ENFERMERIA)
+  @RequireMfa()
   @Post(':doseId/administer')
   @HttpCode(HttpStatus.CREATED)
   administer(

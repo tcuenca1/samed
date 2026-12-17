@@ -6,7 +6,7 @@ import {
   UpdateUserStatusRequest,
   UpdateUserStatusRequestSchema,
 } from '@samed/shared';
-import { RequestWithUser, Roles } from '../common/auth/auth.types';
+import { RequestWithUser, RequireMfa, Roles } from '../common/auth/auth.types';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { UsersService } from './users.service';
 
@@ -21,6 +21,7 @@ export class UsersController {
   }
 
   @Roles(Role.ADMINISTRADOR)
+  @RequireMfa()
   @Post()
   create(
     @Body(new ZodValidationPipe(CreateUserRequestSchema)) body: CreateUserRequest,
@@ -30,6 +31,7 @@ export class UsersController {
   }
 
   @Roles(Role.ADMINISTRADOR)
+  @RequireMfa()
   @Patch(':id/status')
   updateStatus(
     @Param('id', new ParseUUIDPipe()) id: string,

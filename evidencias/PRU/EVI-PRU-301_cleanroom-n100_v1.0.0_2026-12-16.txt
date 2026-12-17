@@ -1,0 +1,18 @@
+﻿node.exe : npm notice run samed-api@1.0.0 npx
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\Admin\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run samed-api@1.0.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run jest test/cleanroom/certification-n100.spec.ts --runInBand --no-color
+PASS test/cleanroom/certification-n100.spec.ts
+  Certificacion estadistica Cleanroom N=100 (Plan_Certificacion_v1, TC-301..312, MET-010)
+    √ ejecuta muestra completa N=100 (70% CA-00 + 30% CA-01..CA-06) con 100/100 conformes y 0 fallos criticos (57 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        4.591 s
+Ran all test suites matching /test\\cleanroom\\certification-n100.spec.ts/i.
+

@@ -1,0 +1,80 @@
+{
+  "version": "v1.0.0",
+  "metrics": {
+    "MET-001": {
+      "value": 100.0,
+      "unit": "%",
+      "threshold": ">= 98.0",
+      "pass": true
+    },
+    "MET-002": {
+      "value": 0.33,
+      "unit": "min",
+      "threshold": ">= 60.0",
+      "pass": false
+    },
+    "MET-003": {
+      "value": 0.0,
+      "unit": "s",
+      "threshold": "<= 60.0",
+      "pass": true
+    },
+    "MET-004": {
+      "value": 0.33,
+      "unit": "min",
+      "threshold": ">= 61.0",
+      "pass": false
+    },
+    "MET-005": {
+      "value": 23.62,
+      "unit": "ms",
+      "threshold": "<= 500",
+      "pass": true
+    },
+    "MET-006": {
+      "value": 0.0,
+      "unit": "%",
+      "threshold": "< 1.0",
+      "pass": true
+    },
+    "MET-007": {
+      "value": 100.0,
+      "unit": "%",
+      "threshold": ">= 85.0",
+      "pass": true
+    },
+    "MET-008": {
+      "value": 0,
+      "unit": "defectos",
+      "threshold": "== 0",
+      "pass": true
+    },
+    "MET-009": {
+      "value": {
+        "cleanroom_def_kloc": 0.0,
+        "rest_def_kloc": 0.23
+      },
+      "unit": "DEF/KLOC",
+      "threshold": "cleanroom <= rest",
+      "pass": true
+    },
+    "MET-010": {
+      "value": 100.0,
+      "unit": "%",
+      "threshold": "== 100.0",
+      "pass": true
+    },
+    "MET-011": {
+      "value": 0,
+      "unit": "riesgos",
+      "threshold": "== 0",
+      "pass": true
+    },
+    "MET-012": {
+      "value": 100.0,
+      "unit": "%",
+      "threshold": "== 100.0",
+      "pass": true
+    }
+  }
+}

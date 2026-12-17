@@ -1,0 +1,9 @@
+﻿{
+  "version": "v1.0.0",
+  "found_before_release": 7,
+  "escaped_after_release": 0,
+  "critical_escaped": 0,
+  "cleanroom_defects": 0,
+  "rest_defects": 1,
+  "notes": "ERR-001..007 y correccion dist/main.js detectados y corregidos antes de v1.0.0; 0 defectos en apps/api/src/administrations/cleanroom/."
+}

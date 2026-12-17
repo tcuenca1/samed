@@ -1,0 +1,8 @@
+{
+  "version": "v1.1.0",
+  "profile": "70% CA-00 + 30% CA-01..CA-06 (5% c/u) + regresión tras RFC-001",
+  "passed": 100,
+  "total": 100,
+  "critical_failures": 0,
+  "evidence": "evidencias/PRU/EVI-PRU-002_regresion-v1.1.0_2026-12-16.txt"
+}

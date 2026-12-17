@@ -1,0 +1,14 @@
+# EVI-MOD-003 — Ejecución real Alloy 6.2.0 sobre samed_admin_dosis_v3.als (RFC-001 MFA)
+# Fecha: 2026-12-16 | Rama: rfc/RFC-001-mfa | OpenJDK 17 + Alloy 6.2.0
+# Comando: java -jar C:\Tools\alloy\org.alloytools.alloy.dist.jar exec -f -o <outDir> docs/06_modelo_verificacion/samed_admin_dosis_v3.als
+
+00. check PRO_001v2_DisyuncionControlada     0       UNSAT
+01. check PRO_002_NoAdminConAlergia     0       UNSAT
+02. check PRO_003_NoExcedeDosisMaxima     0       UNSAT
+03. check PRO_004_UnicidadAdministracion     0       UNSAT
+04. check PRO_005_QRyAuditoriaObligatorios     0       UNSAT
+05. check PRO_006v2_EstadosBloqueadosYSeparacionFunciones     0       UNSAT
+06. check PRO_007_EmergenciaConMotivoKitYAlerta     0       UNSAT
+07. check PRO_008_MfaObligatorioEnCriticas     0       UNSAT
+08. run   exp5_adminSinMfaImposible     0       UNSAT
+09. run   exp6_coexistenciaConMfa     0         1/1     SAT

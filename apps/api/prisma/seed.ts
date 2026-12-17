@@ -1,5 +1,10 @@
 import { PrismaClient, Role, PrescriptionStatus, DoseStatus } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import {
+  deriveSeedBackupCodes,
+  deriveSeedMfaSecret,
+  hashBackupCode,
+} from '../src/auth/totp.util';
 
 const prisma = new PrismaClient();
 
@@ -18,15 +23,29 @@ async function main(): Promise<void> {
 
   const users: Record<string, { id: string }> = {};
   for (const u of usersData) {
+    const mfaSecret = deriveSeedMfaSecret(u.username);
+    const mfaBackupCodesHash = deriveSeedBackupCodes(u.username).map(hashBackupCode);
     const rec = await prisma.user.upsert({
       where: { username: u.username },
-      update: { fullName: u.fullName, role: u.role, isActive: true },
+      update: {
+        fullName: u.fullName,
+        role: u.role,
+        isActive: true,
+        mfaEnabled: true,
+        mfaSecret,
+        mfaBackupCodesHash,
+        mfaFailedAttempts: 0,
+        mfaLockedUntil: null,
+      },
       create: {
         username: u.username,
         fullName: u.fullName,
         role: u.role,
         passwordHash,
         isActive: true,
+        mfaEnabled: true,
+        mfaSecret,
+        mfaBackupCodesHash,
       },
     });
     users[u.username] = rec;

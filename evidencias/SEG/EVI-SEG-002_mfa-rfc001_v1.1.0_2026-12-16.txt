@@ -1,0 +1,28 @@
+﻿node.exe : npm notice run samed-api@1.0.0 npx
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\Admin\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run samed-api@1.0.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run jest --runInBand test/security/mfa-rfc001.spec.ts --no-color
+PASS test/security/mfa-rfc001.spec.ts (7.699 s)
+  RFC-001 MFA Step-Up en Operaciones Críticas (TC-215..TC-224)
+    √ TC-215: TOTP RFC 6238 local genera y valida códigos de 6 dígitos con ventana ±1 y 0 dependencias externas (4 ms)
+    √ TC-216: Sesiones existentes v1.0.0 (mfaVerifiedAt=null) siguen operando en rutas no críticas y reciben 403 
+MFA_REQUIRED en críticas sin revocar sesión (17 ms)
+    √ TC-217: Las 5 operaciones críticas transversales (6 endpoints) están decoradas con @RequireMfa() (1 ms)
+    √ TC-218: Step-up con TOTP válido eleva la misma sesión 15 min y permite operaciones críticas (STD y emergencia 
+RF-034) (1 ms)
+    √ TC-219 y TC-220: Código de respaldo de un solo uso eleva la sesión y se invalida inmediatamente al reutilizarse 
+(4 ms)
+    √ TC-221 y TC-222: 5 intentos MFA fallidos bloquean la verificación por 15 min (429 MFA_LOCKED) con auditoría (2 
+ms)
+    √ TC-223: Expiración de ventana step-up (> 15 min) vuelve a exigir MFA sin revocar la sesión (1 ms)
+    √ TC-224: Flujo enroll + confirm habilita MFA y eleva la sesión actual (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        8.238 s
+Ran all test suites matching /test\\security\\mfa-rfc001.spec.ts/i.

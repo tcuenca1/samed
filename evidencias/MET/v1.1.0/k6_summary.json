@@ -1,0 +1,12 @@
+{
+  "version": "v1.1.0",
+  "tool": "grafana/k6 (Docker)",
+  "vus": 20,
+  "duration_sec": 30,
+  "http_reqs": 7444,
+  "avg_ms": 13.8,
+  "p95_ms": 29.3,
+  "max_ms": 376.09,
+  "error_rate_pct": 0.0,
+  "evidence": "evidencias/CAR/EVI-CAR-002_k6-carga_v1.1.0_2026-12-16.txt"
+}

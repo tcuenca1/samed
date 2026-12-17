@@ -1,0 +1,9 @@
+{
+  "version": "v1.1.0",
+  "found_before_release": 7,
+  "escaped_after_release": 0,
+  "critical_escaped": 0,
+  "cleanroom_defects": 0,
+  "rest_defects": 1,
+  "notes": "0 defectos escapados tras v1.0.0; 0 defectos en apps/api/src/administrations/cleanroom/ tras RFC-001."
+}

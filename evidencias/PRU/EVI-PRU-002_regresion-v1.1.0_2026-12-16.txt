@@ -1,0 +1,75 @@
+﻿# EVI-PRU-002 — Regresión completa SAMed v1.1.0 (tras RFC-001 MFA) — 2026-12-16
+
+## 1. Backend API (apps/api — Jest)
+node.exe : npm notice run samed-api@1.0.0 npx
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\Admin\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run samed-api@1.0.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run jest --runInBand --no-color
+PASS test/security/auth-rbac.spec.ts (7.866 s)
+PASS test/security/mfa-rfc001.spec.ts
+PASS test/administrations/inc-3.spec.ts
+PASS test/core.spec.ts
+PASS test/administrations/inc-2.spec.ts
+PASS test/cleanroom/certification-n100.spec.ts
+PASS test/administrations/inc-001-emergencia.spec.ts
+PASS test/administrations/inc-1.spec.ts
+PASS test/reliability/fault-injection.spec.ts
+PASS test/security/security-controls.spec.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       40 passed, 40 total
+Snapshots:   0 total
+Time:        15.444 s, estimated 22 s
+Ran all test suites.
+
+## 2. Frontend Web (apps/web — Vitest)
+node.exe : npm notice run @samed/web@1.0.0 npx
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\Admin\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run @samed/web@1.0.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run vitest run --no-color
+
+ RUN  v2.1.9 C:/Users/Admin/Proyectos/01_Desarrollo_Software/Samed/apps/web
+
+ ✓ src/__tests__/mfa-stepup.test.tsx (3 tests) 26ms
+ ✓ src/__tests__/formularios.test.ts (10 tests) 16ms
+ ✓ src/__tests__/aceptacion-emergencia.test.ts (14 tests) 24ms
+stderr | src/__tests__/errores-y-acceso.test.tsx > Guardas de ruta > TC-018 sin sesión redirige al inicio de sesión
+<Navigate> must not be used on the initial render in a <StaticRouter>. This is a no-op, but you should modify your 
+code so the <Navigate> is only ever rendered in response to some user interaction or state change.
+
+ ✓ src/__tests__/errores-y-acceso.test.tsx (10 tests) 37ms
+
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  21:52:01
+   Duration  1.31s (transform 577ms, setup 0ms, collect 1.43s, tests 103ms, environment 1ms, prepare 1.05s)
+
+
+## 3. App Móvil (apps/mobile — Jest)
+node.exe : npm notice run samed-mobile@0.2.0 npx
+En línea: 1 Carácter: 1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\Admin\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run samed-mobile@0.2.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run jest --no-color
+PASS src/__tests__/mobile-guards.spec.ts
+  Guardias moviles SAMed (RNF-015, RF-031, RNF-111)
+    √ bloquea confirmacion PN-05 sin conexion y exige refresco al reconectar (RNF-015, CHK-CR3-07) (3 ms)
+    √ expira sesion exactamente a los 5 minutos de inactividad (RF-031, RNF-111)
+    √ valida formato TOTP/respaldo, detecta 403 MFA_REQUIRED y controla TTL step-up 15 min (RFC-001) (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        3.019 s, estimated 6 s
+Ran all test suites.

@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, setToken, setUnauthorizedHandler } from '../lib/api';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { api, setMfaRequiredHandler, setToken, setUnauthorizedHandler } from '../lib/api';
+import { MfaStepUpModal } from '../components/MfaStepUpModal';
 import type { User } from '../lib/types';
 
 interface Session { user: User; token: string; expiresAt: number }
@@ -7,8 +8,10 @@ interface Session { user: User; token: string; expiresAt: number }
 export interface AuthValue {
   user: User | null;
   notice: string | null;
+  mfaVerifiedUntil?: string | null;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  promptMfaStepUp?: () => Promise<boolean>;
 }
 
 export const AuthContext = createContext<AuthValue | null>(null);
@@ -30,16 +33,40 @@ function load(): Session | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(load);
   const [notice, setNotice] = useState<string | null>(null);
+  const [mfaVerifiedUntil, setMfaVerifiedUntil] = useState<string | null>(null);
+  const [mfaModalOpen, setMfaModalOpen] = useState(false);
+  const pendingMfaResolvers = useRef<Array<(ok: boolean) => void>>([]);
+
+  const resolveMfaWaiters = useCallback((ok: boolean) => {
+    const waiters = pendingMfaResolvers.current.splice(0);
+    for (const resolve of waiters) resolve(ok);
+  }, []);
+
+  const promptMfaStepUp = useCallback(() => {
+    setMfaModalOpen(true);
+    return new Promise<boolean>((resolve) => {
+      pendingMfaResolvers.current.push(resolve);
+    });
+  }, []);
 
   const end = useCallback((msg: string | null) => {
     setToken(null);
     try { sessionStorage.removeItem(KEY); } catch { /* sin almacenamiento */ }
     setSession(null);
+    setMfaVerifiedUntil(null);
+    setMfaModalOpen(false);
+    resolveMfaWaiters(false);
     setNotice(msg);
-  }, []);
+  }, [resolveMfaWaiters]);
 
   // Un 401 en cualquier petición autenticada cierra la sesión local (RF-036).
   useEffect(() => { setUnauthorizedHandler(() => end(EXPIRED)); return () => setUnauthorizedHandler(null); }, [end]);
+
+  // Un 403 MFA_REQUIRED abre el modal step-up sin cerrar la sesión (RFC-001).
+  useEffect(() => {
+    setMfaRequiredHandler(promptMfaStepUp);
+    return () => setMfaRequiredHandler(null);
+  }, [promptMfaStepUp]);
 
   // Al llegar la hora de expiración del token se cierra la sesión sin esperar a un 401.
   useEffect(() => {
@@ -62,8 +89,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     end(null);
   }, [end]);
 
-  const value = useMemo<AuthValue>(() => ({ user: session?.user ?? null, notice, login, logout }), [session, notice, login, logout]);
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  const value = useMemo<AuthValue>(
+    () => ({ user: session?.user ?? null, notice, mfaVerifiedUntil, login, logout, promptMfaStepUp }),
+    [session, notice, mfaVerifiedUntil, login, logout, promptMfaStepUp],
+  );
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <MfaStepUpModal
+        open={mfaModalOpen}
+        onSuccess={(until) => {
+          setMfaVerifiedUntil(until);
+          setMfaModalOpen(false);
+          resolveMfaWaiters(true);
+        }}
+        onCancel={() => {
+          setMfaModalOpen(false);
+          resolveMfaWaiters(false);
+        }}
+      />
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthValue {

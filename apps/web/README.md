@@ -9,7 +9,7 @@ cd apps/web
 cp .env.example .env      # VITE_API_URL: Prism http://localhost:4010 o API real http://localhost:3000
 npm ci
 npm run dev               # http://localhost:5173
-npm test -- --run         # pruebas unitarias TC-001..020
+npm test -- --run         # pruebas unitarias TC-001..030
 npm run build             # tsc + vite build
 ```
 

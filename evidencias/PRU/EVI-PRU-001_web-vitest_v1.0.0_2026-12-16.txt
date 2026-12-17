@@ -1,0 +1,43 @@
+EVI-PRU-001 — Pruebas Web (Vitest) y compilación — apps/web v1.0.0 candidato
+Fecha: 2026-12-17T02:18:04Z (UTC)
+Base: develop @ 8deeddc + cambios de la rama test/web-aceptacion-v1 sin confirmar al ejecutar
+Ambiente: node v22.23.5, npm 10.9.9, Linux 6.18.44-fc-v2771
+Directorio: apps/web
+
+$ npm test -- --run
+
+> @samed/web@1.0.0 test
+> vitest --run
+
+
+ RUN  v2.1.9 /home/claude/tcuenca1/samed/apps/web
+
+ ✓ src/__tests__/aceptacion-emergencia.test.ts (14 tests) 9ms
+stderr | src/__tests__/errores-y-acceso.test.tsx > Guardas de ruta > TC-018 sin sesión redirige al inicio de sesión
+<Navigate> must not be used on the initial render in a <StaticRouter>. This is a no-op, but you should modify your code so the <Navigate> is only ever rendered in response to some user interaction or state change.
+
+ ✓ src/__tests__/errores-y-acceso.test.tsx (10 tests) 13ms
+ ✓ src/__tests__/formularios.test.ts (10 tests) 7ms
+
+ Test Files  3 passed (3)
+      Tests  34 passed (34)
+   Start at  21:18:04
+   Duration  680ms (transform 124ms, setup 0ms, collect 257ms, tests 28ms, environment 0ms, prepare 107ms)
+
+[código de salida: 0]
+
+$ npm run build
+
+> @samed/web@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 75 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.39 kB │ gzip:  0.26 kB
+dist/assets/index-CKbNE8DQ.css    3.34 kB │ gzip:  1.19 kB
+dist/assets/index-DAmGeAjR.js   262.46 kB │ gzip: 77.47 kB
+✓ built in 853ms
+[código de salida: 0]

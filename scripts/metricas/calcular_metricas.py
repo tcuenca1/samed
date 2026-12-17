@@ -16,7 +16,7 @@ from typing import Any
 def read_json(path: Path) -> Any | None:
     if not path.is_file():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def compute_health_metrics(csv_path: Path) -> dict[str, Any]:

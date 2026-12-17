@@ -2,7 +2,10 @@
 
 ID: `CI-402` · Versión: `v3` · Fecha: `2026-12-16` · Dueño: Juan · Estado: `En trabajo` (`rfc/RFC-001-mfa` → `v1.1.0`) · Datos 100 % sintéticos
 
-Evoluciona `Especificacion_Formal_v2.md` (`lb-esp-1.1` / `v1.0.0`, que no se modifica) incorporando el requisito transversal **`RF-037` / `RFC-001`** (*autenticación multifactor en todas las operaciones críticas manteniendo compatibilidad de sesiones y disponibilidad*). Conserva **sin cambios** `ESP-001v2` a `ESP-007` (`INV-001v2` a `INV-007`) y añade **`ESP-008` / `INV-008`**.
+Evoluciona `Especificacion_Formal_v2.md` (`lb-esp-1.1` / `v1.0.0`, que no se modifica) incorporando el requisito transversal **`RF-038` / `RFC-001`** (*autenticación multifactor en todas las operaciones críticas manteniendo compatibilidad de sesiones y disponibilidad*). Conserva **sin cambios** `ESP-001v2` a `ESP-007` (`INV-001v2` a `INV-007`) y añade **`ESP-008` / `INV-008`**.
+
+> **Corrección de ID (`ERR-008`, Etapa 8):** esta especificación citó primero `RF-037` para la MFA, pero `RF-037` es el servicio `GET /health` (`Requisitos_v1.md`, `RNF-004`/`RNF-005`). El requisito de MFA de `RFC-001` es **`RF-038`**. Solo cambia la cita; el contenido de `ESP-008` / `INV-008` es el mismo y `ESP-001v2..ESP-007` no se tocan.
+
 
 ---
 
@@ -11,7 +14,7 @@ Evoluciona `Especificacion_Formal_v2.md` (`lb-esp-1.1` / `v1.0.0`, que no se mod
 | Elemento | v2 (`v1.0.0`) | v3 (`v1.1.0` tras `RFC-001`) | Cambio |
 |---|---|---|---|
 | `ESP-001v2`..`ESP-007` (`INV-001v2`..`INV-007`) | Vigentes | Idénticas | **Sin cambios** |
-| `ESP-008` / `INV-008` (`RF-037`, `RFC-001`) | No existía | Toda operación crítica exige *step-up* MFA vigente (`mfaVerificado = True`) | **Nuevo** |
+| `ESP-008` / `INV-008` (`RF-038`, `RFC-001`) | No existía | Toda operación crítica exige *step-up* MFA vigente (`mfaVerificado = True`) | **Nuevo** |
 | Precondición común `P0` de operaciones críticas | `u.activo ∧ sesión vigente ∧ rol autorizado` | `P0_v3 ≡ P0 ∧ mfaVigente(sesión, t)` | **Extendida** |
 | Operaciones críticas cubiertas | `administrarDosis`, `administrarEmergencia` | Las 5 operaciones críticas transversales: `administrar` (`STD` y `EMER`), `validarPrescripcion`, `dispensarDosis`, `suspenderPrescripcion`, `gestionarUsuarios` | **Ampliado** |
 | Operaciones no críticas (consultas, login, alertas, reportes) | `sesión vigente` | Idénticas (sesiones `v1.0.0` 100 % compatibles sin expulsión) | **Sin cambios** |
@@ -42,9 +45,9 @@ verificarMfa(s, c, t) → Exito(mfaVerifiedUntil) | Rechazo(motivo)
 
 ---
 
-## 3. `ESP-008` / `INV-008` — Autenticación multifactor obligatoria en operaciones críticas (`RF-037`, `RFC-001`)
+## 3. `ESP-008` / `INV-008` — Autenticación multifactor obligatoria en operaciones críticas (`RF-038`, `RFC-001`)
 
-- **Requisito y trazabilidad:** `RFC-001`, `RF-037`, `RNF-113`, `RSK-016`, `RSK-017`, `RSK-018`, `CTL-016..CTL-018`.
+- **Requisito y trazabilidad:** `RFC-001`, `RF-038`, `RNF-113`, `RSK-016`, `RSK-017`, `RSK-018`, `CTL-016..CTL-018`.
 - **Operaciones protegidas (`OpCritica`):**
   1. `POST /doses/:doseId/administer` (`ENFERMERIA`, `STD` y `EMER` `RF-034`)
   2. `POST /prescriptions/:id/validate` (`FARMACEUTICO`, `PN-03`)

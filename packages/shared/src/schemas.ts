@@ -145,7 +145,24 @@ export const OmitDoseRequestSchema = z
   })
   .strict();
 
+export const MfaVerifyRequestSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .regex(/^(\d{6}|[A-Za-z0-9]{4}-[A-Za-z0-9]{4})$/, 'Codigo TOTP (6 digitos) o codigo de respaldo (XXXX-XXXX) invalido.'),
+  })
+  .strict();
+
+export const MfaConfirmRequestSchema = z
+  .object({
+    code: z.string().trim().regex(/^\d{6}$/, 'Codigo TOTP de 6 digitos requerido.'),
+  })
+  .strict();
+
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
+export type MfaVerifyRequest = z.infer<typeof MfaVerifyRequestSchema>;
+export type MfaConfirmRequest = z.infer<typeof MfaConfirmRequestSchema>;
 export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>;
 export type UpdateUserStatusRequest = z.infer<typeof UpdateUserStatusRequestSchema>;
 export type CreatePatientRequest = z.infer<typeof CreatePatientRequestSchema>;

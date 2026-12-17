@@ -120,6 +120,22 @@ export async function fetchAlerts(): Promise<AlertItem[]> {
   return requestJson<AlertItem[]>('/alerts', { method: 'GET', token });
 }
 
+export async function verifyMfaApi(
+  code: string,
+): Promise<{
+  stepUpActive: boolean;
+  method: 'TOTP' | 'BACKUP_CODE';
+  mfaVerifiedUntil: string;
+  backupCodesRemaining: number;
+}> {
+  const token = await getToken();
+  return requestJson('/auth/mfa/verify', {
+    method: 'POST',
+    token,
+    body: JSON.stringify({ code: code.trim() }),
+  });
+}
+
 export async function administerDoseApi(
   doseId: string,
   scannedQrCode: string,

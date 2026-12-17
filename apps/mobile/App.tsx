@@ -22,11 +22,13 @@ import {
   logoutApi,
   MobileUser,
   PendingDoseItem,
+  verifyMfaApi,
 } from './src/services/api';
 import {
   INACTIVITY_TIMEOUT_MS,
   InactivityGuard,
 } from './src/features/auth/inactivity-guard';
+import { MfaStepUpGuard } from './src/features/auth/mfa-guard';
 import { OfflineGuard } from './src/features/doses/offline-guard';
 
 export default function App(): React.JSX.Element {
@@ -41,6 +43,8 @@ export default function App(): React.JSX.Element {
   const [scannedQr, setScannedQr] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [scannerOpen, setScannerOpen] = useState<boolean>(false);
+  const [mfaPromptOpen, setMfaPromptOpen] = useState<boolean>(false);
+  const [mfaCode, setMfaCode] = useState<string>('');
   const [statusMessage, setStatusMessage] = useState<string>(
     'Inicie sesion con credenciales de Enfermeria para operar PN-05 y PN-06.',
   );
@@ -48,6 +52,7 @@ export default function App(): React.JSX.Element {
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const offlineGuardRef = useRef<OfflineGuard>(new OfflineGuard());
   const inactivityRef = useRef<InactivityGuard>(new InactivityGuard(INACTIVITY_TIMEOUT_MS));
+  const mfaGuardRef = useRef<MfaStepUpGuard>(new MfaStepUpGuard());
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((state) => {
@@ -117,10 +122,13 @@ export default function App(): React.JSX.Element {
 
   const handleLogout = async (reason?: string): Promise<void> => {
     await logoutApi().catch(() => undefined);
+    mfaGuardRef.current.clear();
     setUser(null);
     setSelectedDose(null);
     setScannedQr('');
     setScannerOpen(false);
+    setMfaPromptOpen(false);
+    setMfaCode('');
     setStatusMessage(reason ?? 'Sesion cerrada correctamente.');
   };
 
@@ -140,9 +148,35 @@ export default function App(): React.JSX.Element {
       setSelectedDose(null);
       setScannedQr('');
       setNotes('');
+      setMfaPromptOpen(false);
       await syncData();
     } catch (err) {
+      if (err instanceof ApiError && MfaStepUpGuard.isMfaRequiredError(err.statusCode, err.code)) {
+        setMfaPromptOpen(true);
+        setStatusMessage('Verificacion MFA requerida (RFC-001): ingrese TOTP (6 digitos) o codigo de respaldo.');
+        return;
+      }
       setStatusMessage(err instanceof Error ? err.message : 'Error al confirmar administracion.');
+    }
+  };
+
+  const handleVerifyMfa = async (): Promise<void> => {
+    touchActivity();
+    if (!MfaStepUpGuard.isMfaCodeFormatValid(mfaCode)) {
+      setStatusMessage('Ingrese un codigo TOTP de 6 digitos o respaldo (XXXX-XXXX).');
+      return;
+    }
+    try {
+      const res = await verifyMfaApi(mfaCode);
+      mfaGuardRef.current.recordStepUp(res.mfaVerifiedUntil);
+      setMfaCode('');
+      setMfaPromptOpen(false);
+      setStatusMessage('Step-up MFA verificado (vigente 15 min). Reintentando administracion...');
+      if (selectedDose) {
+        await handleConfirmAdministration();
+      }
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : 'Codigo MFA invalido.');
     }
   };
 
@@ -309,6 +343,25 @@ export default function App(): React.JSX.Element {
                       : 'Confirmacion bloqueada sin conexion'}
                   </Text>
                 </Pressable>
+
+                {mfaPromptOpen && (
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>Verificacion MFA requerida (RFC-001)</Text>
+                    <Text style={styles.cardText}>
+                      Ingrese TOTP de 6 digitos o codigo de respaldo (XXXX-XXXX). Su sesion actual no se cierra.
+                    </Text>
+                    <TextInput
+                      style={styles.input}
+                      value={mfaCode}
+                      onChangeText={setMfaCode}
+                      autoCapitalize="characters"
+                      placeholder="123456 o ABCD-1234"
+                    />
+                    <Pressable style={styles.button} onPress={() => void handleVerifyMfa()}>
+                      <Text style={styles.buttonText}>Verificar MFA y continuar</Text>
+                    </Pressable>
+                  </View>
+                )}
               </View>
             )}
           </>

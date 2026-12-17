@@ -1,0 +1,15 @@
+{
+  "version": "v1.0.0",
+  "open_high_risks": 0,
+  "gitleaks_secrets_found": 0,
+  "security_tests_passed": 12,
+  "security_tests_total": 12,
+  "mobile_tests_passed": 2,
+  "mobile_tests_total": 2,
+  "android_emulator_verified": "Medium_Phone_API_37.0 (API 37 >= API 30)",
+  "evidences": [
+    "evidencias/SEG/EVI-SEG-001_pruebas-seguridad_v1.0.0_2026-12-16.txt",
+    "evidencias/ENT/EVI-ENT-002_mobile-android-pn06_lb-esp-1.1_2026-12-16.png",
+    "evidencias/ENT/EVI-ENT-003_mobile-android-offline-rnf015_lb-esp-1.1_2026-12-16.png"
+  ]
+}

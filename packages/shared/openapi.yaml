@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
   title: SAMed API — Sistema de Administración Segura de Medicamentos
-  version: 1.0.0
+  version: 1.1.0
   description: |
-    Contrato oficial de la API REST de SAMed (ID: `CI-605`, Versión: v1, Fecha: 2026-12-15).
-    Datos 100 % sintéticos. Toda autorización por rol (`RF-003`) y toda regla clínica
+    Contrato oficial de la API REST de SAMed (ID: `CI-605`, Versión: v1.1.0 tras `RFC-001`, Fecha: 2026-12-16).
+    Datos 100 % sintéticos. Toda autorización por rol (`RF-003`), verificación MFA *step-up* en operaciones críticas (`RFC-001`, `RF-037`) y toda regla clínica
     (`RN-001` a `RN-006`) se ejecutan en el servidor (`RNF-011`).
     Los errores siguen un esquema uniforme sin trazas ni secretos (`RF-019`).
 servers:
@@ -41,6 +41,40 @@ security:
   - bearerAuth: []
 
 paths:
+  /auth/mfa/status:
+    get:
+      tags: [Auth]
+      summary: Estado MFA y vigencia de ventana step-up de la sesión actual (RFC-001)
+      responses:
+        '200':
+          description: Estado MFA del usuario y de la sesión actual
+  /auth/mfa/enroll:
+    post:
+      tags: [Auth]
+      summary: Genera secreto TOTP RFC 6238 y 5 códigos de respaldo de un solo uso (RFC-001)
+      responses:
+        '200':
+          description: Secreto Base32, URI otpauth y códigos de respaldo
+  /auth/mfa/confirm:
+    post:
+      tags: [Auth]
+      summary: Confirma el enrolamiento TOTP y eleva la sesión actual (RFC-001)
+      responses:
+        '200':
+          description: MFA habilitado y sesión elevada
+        '401':
+          description: Código TOTP inválido (MFA_INVALID_CODE)
+  /auth/mfa/verify:
+    post:
+      tags: [Auth]
+      summary: Verifica TOTP (6 dígitos) o código de respaldo (XXXX-XXXX) para elevar la sesión 15 min sin re-login (RFC-001)
+      responses:
+        '200':
+          description: Step-up MFA activo en la sesión actual
+        '401':
+          description: Código MFA inválido (MFA_INVALID_CODE)
+        '429':
+          description: Bloqueo temporal MFA tras 5 intentos fallidos (MFA_LOCKED)
   /health:
     get:
       tags: [Health]

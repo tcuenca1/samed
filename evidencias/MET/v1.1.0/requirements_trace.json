@@ -1,0 +1,6 @@
+{
+  "version": "v1.1.0",
+  "covered": 39,
+  "total": 39,
+  "notes": "RF-001..RF-038 + RF-037/RNF-113 (RFC-001 MFA) trazados y verificados en v1.1.0."
+}

@@ -1,8 +1,23 @@
 import type { AlertType, AuditResult, DoseStatus, PrescriptionStatus, Role } from '@samed/shared';
 
 // Tipos tomados de packages/shared/openapi.yaml (components.schemas).
-export interface User { id: string; username: string; fullName: string; role: Role; isActive: boolean; createdAt: string }
+export interface User { id: string; username: string; fullName: string; role: Role; isActive: boolean; mfaEnabled?: boolean; createdAt: string }
 export interface LoginResponse { accessToken: string; expiresInSeconds: number; user: User }
+export interface MfaStatusResponse {
+  mfaEnabled: boolean;
+  stepUpActive: boolean;
+  mfaVerifiedUntil: string | null;
+  stepUpTtlSeconds: number;
+  backupCodesRemaining: number;
+  lockedUntil: string | null;
+}
+export interface MfaVerifyResponse {
+  stepUpActive: boolean;
+  method: 'TOTP' | 'BACKUP_CODE';
+  mfaVerifiedUntil: string;
+  backupCodesRemaining: number;
+}
+export interface MfaEnrollResponse { secret: string; otpauthUri: string; backupCodes: string[] }
 export interface Patient { id: string; documentNumber: string; qrCode: string; fullName: string; birthDate: string; ward?: string; bed?: string }
 export interface Allergy { id: string; patientId: string; activeIngredient: string; severity?: string; notes?: string; recordedById: string; createdAt: string }
 export interface PatientDetail extends Patient { noKnownAllergies: boolean; allergies: Allergy[] }

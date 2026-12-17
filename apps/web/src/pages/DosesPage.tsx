@@ -18,17 +18,19 @@ export function DosesPage() {
   const [open, setOpen] = useState<{ id: string; mode: 'administer' | 'omit' } | null>(null);
   const [qr, setQr] = useState('');
   const [notes, setNotes] = useState('');
+  const [emergency, setEmergency] = useState(false);
+  const [emergencyReason, setEmergencyReason] = useState('');
   const [reason, setReason] = useState('');
   const [errs, setErrs] = useState<Errors>({});
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string }>();
 
   function openFor(d: ScheduledDose, mode: 'administer' | 'omit') {
-    setOpen({ id: d.id, mode }); setQr(''); setNotes(''); setReason(''); setErrs({}); setMessage(undefined);
+    setOpen({ id: d.id, mode }); setQr(''); setNotes(''); setEmergency(false); setEmergencyReason(''); setReason(''); setErrs({}); setMessage(undefined);
   }
 
   async function administer(d: ScheduledDose) {
     // Sin QR válido no se llama a la API (RF-018). El servidor aplica las reglas RN-001 a RN-006.
-    const r = await submitAdminister(d.id, { scannedQrCode: qr, notes });
+    const r = await submitAdminister(d.id, { scannedQrCode: qr, notes, emergency, emergencyReason });
     if (r.kind === 'invalid') { setErrs(r.errors); return; }
     if (r.kind === 'error') { setErrs({}); setMessage({ kind: 'error', text: r.message }); return; }
     setMessage({ kind: 'ok', text: 'Administración registrada.' }); setOpen(null); list.reload();
@@ -62,13 +64,15 @@ export function DosesPage() {
         { h: 'Estado', c: (d) => <Badge>{d.status}</Badge> },
         { h: 'Acciones', c: (d) => (
           <div className="actions">
-            {d.status === 'DISPENSADA' && <button type="button" onClick={() => openFor(d, 'administer')}>Administrar</button>}
+            <button type="button" onClick={() => openFor(d, 'administer')}>{d.status === 'DISPENSADA' ? 'Administrar' : 'Administrar (emergencia)'}</button>
             <button type="button" className="ghost" onClick={() => openFor(d, 'omit')}>Omitir</button>
             {open?.id === d.id && open.mode === 'administer' && (
               <div className="inline">
                 <p className="muted">Escanee el QR de la pulsera del paciente.</p>
                 <Field label="Código QR escaneado" error={errs.scannedQrCode}><input autoFocus value={qr} onChange={(e) => setQr(e.target.value)} /></Field>
                 <Field label="Notas (opcional)" error={errs.notes}><input value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+                <label><input type="checkbox" checked={emergency} onChange={(e) => setEmergency(e.target.checked)} /> Emergencia (RF-034): administrar sin validación ni dispensación previas</label>
+                {emergency && <Field label="Motivo clínico de emergencia (mínimo 10 caracteres)" error={errs.emergencyReason}><input value={emergencyReason} onChange={(e) => setEmergencyReason(e.target.value)} /></Field>}
                 <button type="button" onClick={() => void administer(d)}>Confirmar administración</button>
                 <button type="button" className="ghost" onClick={() => setOpen(null)}>Cancelar</button>
               </div>

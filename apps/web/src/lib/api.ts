@@ -3,8 +3,9 @@ import type {
   CreatePrescriptionRequest, CreateUserRequest, LoginRequest, OmitDoseRequest, ValidatePrescriptionRequest,
 } from '@samed/shared';
 import type {
-  Alert, Allergy, AuditPage, DashboardReport, DoseAdministration, Medication, MedicationBatch, Patient, PatientDetail,
-  Prescription, PrescriptionDetail, PrescriptionHistory, ScheduledDose, User, LoginResponse,
+  Alert, Allergy, AuditPage, DashboardReport, DoseAdministration, Medication, MedicationBatch, MfaEnrollResponse,
+  MfaStatusResponse, MfaVerifyResponse, Patient, PatientDetail, Prescription, PrescriptionDetail,
+  PrescriptionHistory, ScheduledDose, User, LoginResponse,
 } from './types';
 
 /** Error devuelto por la API (ErrorResponse del contrato) o fallo de red (status 0). */
@@ -19,14 +20,21 @@ const BASE = (import.meta.env?.VITE_API_URL ?? 'http://localhost:3000').replace(
 
 let token: string | null = null;
 let onUnauthorized: (() => void) | null = null;
+let onMfaRequired: (() => Promise<boolean>) | null = null;
 
 export function setToken(value: string | null): void { token = value; }
 /** Se invoca cuando una petición autenticada recibe 401 (sesión expirada o revocada, RF-036). */
 export function setUnauthorizedHandler(fn: (() => void) | null): void { onUnauthorized = fn; }
+/** Se invoca cuando una operación crítica responde 403 MFA_REQUIRED (RFC-001). */
+export function setMfaRequiredHandler(fn: (() => Promise<boolean>) | null): void { onMfaRequired = fn; }
 
 type Query = Record<string, string | number | boolean | undefined>;
 
-export async function request<T>(method: string, path: string, opts: { body?: unknown; query?: Query } = {}): Promise<T> {
+export async function request<T>(
+  method: string,
+  path: string,
+  opts: { body?: unknown; query?: Query; _mfaRetried?: boolean } = {},
+): Promise<T> {
   const url = new URL(BASE + path, typeof window === 'undefined' ? 'http://localhost' : window.location.href);
   for (const [k, v] of Object.entries(opts.query ?? {})) {
     if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
@@ -47,7 +55,21 @@ export async function request<T>(method: string, path: string, opts: { body?: un
   try { data = await res.json(); } catch { /* cuerpo vacío o no JSON */ }
   if (!res.ok) {
     const e = (data ?? {}) as { code?: string; message?: string; errorId?: string };
-    if (res.status === 401 && token && path !== '/auth/login') onUnauthorized?.();
+    if (res.status === 401 && token && path !== '/auth/login' && !path.startsWith('/auth/mfa/')) {
+      onUnauthorized?.();
+    }
+    if (
+      res.status === 403 &&
+      e.code === 'MFA_REQUIRED' &&
+      !opts._mfaRetried &&
+      !path.startsWith('/auth/mfa/') &&
+      onMfaRequired
+    ) {
+      const verified = await onMfaRequired();
+      if (verified) {
+        return request<T>(method, path, { ...opts, _mfaRetried: true });
+      }
+    }
     throw new ApiError(res.status, e.code ?? `HTTP_${res.status}`, e.message ?? res.statusText, e.errorId);
   }
   return data as T;
@@ -61,6 +83,10 @@ export const api = {
   login: (b: LoginRequest) => post<LoginResponse>('/auth/login', b),
   logout: () => post<void>('/auth/logout'),
   me: () => get<User>('/auth/me'),
+  mfaStatus: () => get<MfaStatusResponse>('/auth/mfa/status'),
+  mfaEnroll: () => post<MfaEnrollResponse>('/auth/mfa/enroll'),
+  mfaConfirm: (code: string) => post<{ mfaEnabled: boolean; mfaVerifiedUntil: string }>('/auth/mfa/confirm', { code }),
+  mfaVerify: (code: string) => post<MfaVerifyResponse>('/auth/mfa/verify', { code }),
   listUsers: (q: { role?: string; isActive?: boolean } = {}) => get<User[]>('/users', q),
   createUser: (b: CreateUserRequest) => post<User>('/users', b),
   setUserStatus: (id: string, isActive: boolean) => request<User>('PATCH', `/users/${id}/status`, { body: { isActive } }),

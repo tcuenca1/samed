@@ -118,18 +118,17 @@ def resolve_row_mapping(req_id: str, existing_rsk: str, existing_ctl: str) -> di
         veredicto = "Demostrado con observación"
         obs = "Formularios y flujos verificados en Vitest (37/37), pero falta prueba de usabilidad con 5 participantes reales (<= 2 min) segun Revision_Filas_Juan_H8.md"
     elif r == "RNF-008":
-        tc = "TC-001..TC-030 (Vitest + Chrome headless)"
+        tc = "TC-001..TC-030 (Vitest + verificacion en vivo Google Chrome y Microsoft Edge)"
         ci_ver = "CI-602 (v1.1.0)"
         met = "MET-010, MET-012"
-        evi = "EVI-PRU-001, EVI-PRU-002"
-        veredicto = "Demostrado con observación"
-        obs = "Verificado en Chrome headless (1366x768 y 360x800); falta verificacion en Firefox segun Revision_Filas_Juan_H8.md"
+        evi = "EVI-PRU-001, EVI-PRU-002, EVI-ENT-005, EVI-ENT-007"
+        obs = "Verificado en vivo en 2 navegadores actuales contra API real: Google Chrome (1366x768) y Microsoft Edge (360x800, 0 desborde)"
     elif r == "RNF-009":
-        tc = "TC-001..TC-030 (Vitest + responsive 1366x768 / 360x800)"
+        tc = "TC-001..TC-030 (Vitest + responsive 1366x768 / 360x800 en Chrome y Edge)"
         ci_ver = "CI-602 (v1.1.0)"
         met = "MET-010, MET-012"
-        evi = "EVI-PRU-001, EVI-PRU-002"
-        obs = "37/37 pruebas Web en verde + build OK + compatibilidad responsive 1366x768 y 360x800 sin desborde"
+        evi = "EVI-PRU-001, EVI-PRU-002, EVI-ENT-005, EVI-ENT-007"
+        obs = "37/37 pruebas Web en verde + build OK + compatibilidad responsive 1366x768 y 360x800 verificada en vivo sin desborde"
     elif r in {"RNF-011", "RNF-012", "RNF-014", "RNF-016"}:
         tc = "validar_expediente.py, CI 5/5 jobs"
         ci_ver = "CI-801..CI-818, CI-901..CI-905 (v1.1.0)"
@@ -284,6 +283,9 @@ def main() -> None:
         ["EVI-ENT-002", "Captura Android API 37 en vivo: Login + PN-06", "evidencias/ENT/EVI-ENT-002_mobile-android-pn06_lb-esp-1.1_2026-12-16.png", "Neyls", "Valida", "v1.0.0", "CI-603"],
         ["EVI-ENT-003", "Captura Android API 37 en vivo: bloqueo offline PN-05 (RNF-015)", "evidencias/ENT/EVI-ENT-003_mobile-android-offline-rnf015_lb-esp-1.1_2026-12-16.png", "Neyls", "Valida", "v1.0.0", "CI-603"],
         ["EVI-ENT-004", "Captura Android API 37 en vivo: step-up MFA RFC-001 en PN-05", "evidencias/ENT/EVI-ENT-004_mobile-android-mfa-rfc001_v1.1.0_2026-12-16.png", "Neyls", "Valida", "v1.1.0", "CI-603, RFC-001"],
+        ["EVI-ENT-005", "Captura Web en vivo Google Chrome (1366x768) contra API v1.1.0 + PostgreSQL 16", "evidencias/ENT/EVI-ENT-005_web-chrome-doses-live_v1.1.0_2026-12-17.png", "Terry", "Valida", "v1.1.0", "CI-602, RNF-008"],
+        ["EVI-ENT-006", "Captura Web en vivo Google Chrome: modal step-up MFA (RFC-001)", "evidencias/ENT/EVI-ENT-006_web-chrome-mfa-stepup_v1.1.0_2026-12-17.png", "Terry", "Valida", "v1.1.0", "CI-602, RF-038"],
+        ["EVI-ENT-007", "Captura Web en vivo Microsoft Edge (360x800): 2do navegador RNF-008 + responsive RNF-009", "evidencias/ENT/EVI-ENT-007_web-edge-responsive_v1.1.0_2026-12-17.png", "Terry", "Valida", "v1.1.0", "CI-602, RNF-008/009"],
         ["EVI-MET-001", "Auditoria automatica del expediente (validar_expediente.py): 0 huecos criticos", "evidencias/MET/EVI-MET-001_validacion-expediente_v1.1.0_2026-12-16.md", "Terry", "Valida", "v1.1.0", "CI-709, H8"],
     ])
 

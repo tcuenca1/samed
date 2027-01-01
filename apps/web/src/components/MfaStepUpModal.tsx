@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { KeyRound, ShieldCheck, X } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 
 interface MfaStepUpModalProps {
@@ -43,52 +44,67 @@ export function MfaStepUpModal({ open, onSuccess, onCancel }: MfaStepUpModalProp
       role="dialog"
       aria-modal="true"
       aria-labelledby="mfa-stepup-title"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(15, 23, 42, 0.55)',
-        display: 'grid',
-        placeItems: 'center',
-        zIndex: 1000,
-        padding: '1rem',
-      }}
+      className="modal-backdrop"
     >
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="card"
-        style={{ width: '100%', maxWidth: '420px', background: '#fff', padding: '1.25rem' }}
+        className="modal-panel modal-panel--sm"
       >
-        <h2 id="mfa-stepup-title" style={{ marginTop: 0 }}>
-          Verificación MFA requerida (RFC-001)
-        </h2>
-        <p style={{ marginTop: 0 }}>
-          Esta operación crítica exige confirmar su segundo factor (TOTP de 6 dígitos o código de
-          respaldo). Su sesión actual se mantiene activa.
-        </p>
-        <label style={{ display: 'block', marginBottom: '0.75rem' }}>
-          Código TOTP o de respaldo
-          <input
-            type="text"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="123456 o ABCD-1234"
-            autoFocus
-            autoComplete="one-time-code"
+        <div className="modal-header">
+          <div className="modal-header-title">
+            <ShieldCheck size={20} color="#0E5A8A" aria-hidden="true" />
+            <h2 id="mfa-stepup-title">Verificación MFA requerida (RFC-001)</h2>
+          </div>
+          <button
+            type="button"
+            className="ghost btn-icon"
+            onClick={onCancel}
             disabled={busy}
-            style={{ width: '100%', marginTop: '0.25rem' }}
-          />
-        </label>
-        {error && (
-          <p role="alert" className="error" style={{ marginTop: 0 }}>
-            {error}
+            aria-label="Cerrar verificación MFA"
+          >
+            <X size={17} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <p className="muted">
+            Esta operación crítica exige confirmar su segundo factor (TOTP de 6 dígitos o código de
+            respaldo). Su sesión actual se mantiene activa.
           </p>
-        )}
-        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+
+          <label className="field">
+            <span>Código TOTP o de respaldo</span>
+            <div className="input-wrap">
+              <span className="input-icon" aria-hidden="true">
+                <KeyRound size={16} />
+              </span>
+              <input
+                type="text"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="123456 o ABCD-1234"
+                autoFocus
+                autoComplete="one-time-code"
+                disabled={busy}
+                aria-invalid={Boolean(error)}
+              />
+            </div>
+          </label>
+
+          {error && (
+            <div role="alert" className="notice error">
+              <span>{error}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="modal-footer">
           <button type="button" className="ghost" onClick={onCancel} disabled={busy}>
             Cancelar
           </button>
           <button type="submit" disabled={busy}>
-            {busy ? 'Verificando...' : 'Verificar y continuar'}
+            {busy && <span className="spinner" aria-hidden="true" />}
+            <span>{busy ? 'Verificando…' : 'Verificar y continuar'}</span>
           </button>
         </div>
       </form>

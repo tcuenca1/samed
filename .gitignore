@@ -9,3 +9,12 @@ __pycache__/
 *.pyc
 
 .expo/
+
+# Artefactos locales de build móvil y variables de despliegue
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/dist/
+*.env.production
+*.apk
+*.aab
+*.keystore

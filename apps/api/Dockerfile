@@ -23,7 +23,11 @@ COPY --from=builder /workspace/packages/shared /workspace/packages/shared
 COPY --from=builder /workspace/apps/api/node_modules ./node_modules
 COPY --from=builder /workspace/apps/api/dist ./dist
 COPY --from=builder /workspace/apps/api/prisma ./prisma
+COPY --from=builder /workspace/apps/api/src ./src
+COPY --from=builder /workspace/apps/api/tsconfig.json ./tsconfig.json
 COPY --from=builder /workspace/apps/api/package.json ./package.json
+COPY apps/api/docker-entrypoint.sh ./docker-entrypoint.sh
+RUN sed -i 's/\r$//' ./docker-entrypoint.sh && chmod +x ./docker-entrypoint.sh
 
 EXPOSE 3000
-CMD ["node", "dist/main.js"]
+CMD ["./docker-entrypoint.sh"]

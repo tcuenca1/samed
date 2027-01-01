@@ -2,13 +2,23 @@
   "expo": {
     "name": "SAMed Enfermería",
     "slug": "samed-mobile",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B3B5E"
+    },
     "newArchEnabled": true,
     "android": {
       "package": "ec.edu.utmachala.samed.mobile",
       "minSdkVersion": 30,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B3B5E"
+      },
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.POST_NOTIFICATIONS",

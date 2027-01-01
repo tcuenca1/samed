@@ -1,0 +1,21 @@
+{
+  "name": "SAMed · Administración Segura de Medicamentos",
+  "short_name": "SAMed",
+  "description": "Sistema clínico para la prescripción, validación, dispensación y administración segura de medicamentos.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F7FA",
+  "theme_color": "#0B3B5E",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
